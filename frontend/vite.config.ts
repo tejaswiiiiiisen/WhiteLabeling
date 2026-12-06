@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 
 // Vite configuration with seamless backend proxy to Express on port 5001
 export default defineConfig({
+  base: './',
   plugins: [react()],
   server: {
     port: 3001,
