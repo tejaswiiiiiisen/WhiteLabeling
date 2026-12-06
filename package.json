@@ -4,11 +4,11 @@
   "description": "Enterprise Decoupled White-labeling Engine for Multi-tenant Applications",
   "main": "backend/index.js",
   "scripts": {
-    "dev": "concurrently -n \"backend,frontend\" -c \"cyan,magenta\" \"node backend/server.js\" \"npm --prefix frontend run dev\"",
-    "dev:backend": "node backend/server.js",
+    "dev": "concurrently -n \"backend,frontend\" -c \"cyan,magenta\" \"node --max-http-header-size=131072 backend/server.js\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "node --max-http-header-size=131072 backend/server.js",
     "dev:frontend": "npm --prefix frontend run dev",
-    "start": "node backend/server.js",
-    "test": "node backend/test-whitelabel.js"
+    "start": "node --max-http-header-size=131072 backend/server.js",
+    "test": "node --max-http-header-size=131072 backend/test-whitelabel.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

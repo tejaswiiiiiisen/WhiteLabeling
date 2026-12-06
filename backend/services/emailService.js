@@ -218,16 +218,16 @@ async function sendWhiteLabelAcceptanceEmail({
   const port = parseInt(process.env.SMTP_PORT || '587', 10);
   const user = process.env.SMTP_USER || 'sentejaswi66@gmail.com';
   const pass = process.env.SMTP_PASS || 'zytb qyly zujo ejzo';
-  const from = process.env.EMAIL_FROM || `"Macenza Operations" <${user}>`;
+  const from = process.env.EMAIL_FROM || `"Support Operations" <${user}>`;
 
-  const subject = `Macenza Request Accepted - Website Changes In Progress`;
+  const subject = `Request Accepted - Website Changes In Progress`;
 
   const plainText = `Hi ${customerName || companyName || 'Valued Client'},
 
-Thank you! Macenza has accepted your request. Our team will complete your website changes within the next 5 hours. We’ll keep you updated once the work is completed.
+Thank you! We have accepted your request. Our team will complete your website changes within the next 5 hours. We’ll keep you updated once the work is completed.
 
 Best regards,
-Macenza Support & Development Team`;
+Support & Development Team`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -257,15 +257,15 @@ Macenza Support & Development Team`;
       <p>Hi <strong>${customerName || companyName || 'Valued Client'}</strong>,</p>
       
       <div class="notice-box">
-        <strong>Thank you! Macenza has accepted your request. Our team will complete your website changes within the next 5 hours. We’ll keep you updated once the work is completed.</strong>
+        <strong>Thank you! We have accepted your request. Our team will complete your website changes within the next 5 hours. We’ll keep you updated once the work is completed.</strong>
       </div>
 
       <p>Our engineering team is actively working on your white-label customizations and website modifications. We will notify you as soon as the updates are live.</p>
 
-      <p style="margin-top: 24px;">Best regards,<br><strong>Macenza Support & Development Team</strong></p>
+      <p style="margin-top: 24px;">Best regards,<br><strong>Support & Development Team</strong></p>
     </div>
     <div class="footer">
-      This email was sent to ${customerEmail}. All rights reserved &copy; ${new Date().getFullYear()} Macenza.
+      This email was sent to ${customerEmail}. All rights reserved &copy; ${new Date().getFullYear()}.
     </div>
   </div>
 </body>

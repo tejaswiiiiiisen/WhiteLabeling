@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { ThemeProvider } from './context/ThemeContext';
 import { WhitelabelProvider } from './context/WhitelabelContext';
 import { SuperAdminProvider } from './context/SuperAdminContext';
 import WhiteLabelAccessManager from './components/projectAccess/WhiteLabelAccessManager';
@@ -15,15 +16,17 @@ export default function App() {
       : '';
 
   return (
-    <WhitelabelProvider apiBaseUrl={apiBase}>
-      <SuperAdminProvider apiBaseUrl={apiBase}>
-        <div className="min-h-screen w-full bg-[#F8FAFC] dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 flex flex-col">
-          {/* Main Viewport Container */}
-          <div className="flex-1 w-full flex min-h-0">
-            <WhiteLabelAccessManager apiBaseUrl={apiBase} />
+    <ThemeProvider>
+      <WhitelabelProvider apiBaseUrl={apiBase}>
+        <SuperAdminProvider apiBaseUrl={apiBase}>
+          <div className="min-h-screen w-full bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col transition-colors">
+            {/* Main Viewport Container */}
+            <div className="flex-1 w-full flex min-h-0">
+              <WhiteLabelAccessManager apiBaseUrl={apiBase} />
+            </div>
           </div>
-        </div>
-      </SuperAdminProvider>
-    </WhitelabelProvider>
+        </SuperAdminProvider>
+      </WhitelabelProvider>
+    </ThemeProvider>
   );
 }

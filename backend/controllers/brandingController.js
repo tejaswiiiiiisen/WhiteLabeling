@@ -8,8 +8,8 @@ function getMongoose() {
 
 // Default fallback configuration when no specific tenant is resolved
 const DEFAULT_BRANDING = {
-  companyName: 'Macenza HRMS',
-  legalName: 'Macenza Technologies Inc.',
+  companyName: 'Enterprise Portal',
+  legalName: 'Enterprise Technologies Inc.',
   tagline: 'Intelligent Enterprise Workspace',
   subdomain: '',
   customDomain: '',
@@ -23,11 +23,11 @@ const DEFAULT_BRANDING = {
   sidebarBg: '#0F172A',
   textColor: '#0F172A',
   fontFamily: 'Inter, system-ui, sans-serif',
-  metaTitle: 'HRMS Portal',
-  metaDescription: 'Enterprise Human Resource Management System',
+  metaTitle: 'Enterprise Portal',
+  metaDescription: 'Enterprise Cloud Management System',
   supportEmail: '',
   supportPhone: '',
-  copyrightText: '© Macenza. All rights reserved.',
+  copyrightText: '© All rights reserved.',
   isWhitelabelActive: true,
 };
 
@@ -189,7 +189,7 @@ exports.getTenantBranding = async (req, res) => {
     if (!branding) {
       branding = await TenantBranding.create({
         organizationId: orgId,
-        companyName: req.user?.companyName || 'Macenza HRMS',
+        companyName: req.user?.companyName || 'Enterprise Portal',
         ...DEFAULT_BRANDING,
       });
     }
@@ -371,7 +371,7 @@ exports.updateTenantBranding = async (req, res) => {
           ...(customCss !== undefined && { customCss }),
         },
       },
-      { new: true, returnDocument: 'after', upsert: true, runValidators: true }
+      { returnDocument: 'after', upsert: true, runValidators: true }
     );
 
     // Two-way sync with core HRMS collections (CompanySettings & Company) if present

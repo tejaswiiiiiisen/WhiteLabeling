@@ -1,0 +1,90 @@
+[
+  {
+    "id": "proj-1795939298350",
+    "projectName": "Gemini AI WhiteLabel",
+    "targetUrl": "https://gemini.google.com/",
+    "customDomain": "gemini.localhost:5001",
+    "branding": {
+      "primaryColor": "#2563EB",
+      "secondaryColor": "#1E40AF",
+      "logoUrl": "",
+      "brandName": "Macenza Gemini",
+      "faviconUrl": ""
+    },
+    "cssOverrides": "",
+    "findReplaceRules": [
+      {
+        "find": "Gemini",
+        "replace": "Macenza AI"
+      }
+    ],
+    "status": "Active",
+    "createdAt": "2026-11-29T08:01:38.350Z"
+  },
+  {
+    "id": "proj-1795938124960",
+    "projectName": "tejaswi sen",
+    "targetUrl": "https://gemini.google.com",
+    "customDomain": "tejaswi-sen-mx1j6tws.localhost:5001",
+    "branding": {
+      "primaryColor": "#10B981",
+      "secondaryColor": "#1E40AF",
+      "logoUrl": "http://localhost:5001/uploads/whitelabel/brand-1795938116370-483159426.png",
+      "brandName": "tejaswi sen",
+      "faviconUrl": ""
+    },
+    "cssOverrides": "",
+    "findReplaceRules": [
+      {
+        "find": "gemini",
+        "replace": ""
+      }
+    ],
+    "status": "Active",
+    "createdAt": "2026-11-29T07:42:04.960Z"
+  },
+  {
+    "id": "6b0bca9edd3099dec2903086",
+    "projectName": "Hotel Management System",
+    "targetUrl": "https://chatgpt.com",
+    "customDomain": "ai.localhost:5001",
+    "branding": {
+      "primaryColor": "#D97706",
+      "secondaryColor": "#B45309",
+      "logoUrl": "",
+      "brandName": "catGpt",
+      "faviconUrl": "http://localhost:5001/uploads/whitelabel/brand-1795933074246-334563760.jpg"
+    },
+    "cssOverrides": "",
+    "findReplaceRules": [
+      {
+        "find": "ChatGPT",
+        "replace": "catgpt"
+      }
+    ],
+    "status": "Active",
+    "createdAt": "2026-11-29T06:48:50.402Z"
+  },
+  {
+    "id": "proj-1795929306593",
+    "projectName": "CyberCorp Client Portal",
+    "targetUrl": "https://cybercorp.example.com",
+    "customDomain": "portal.cybercorp.com",
+    "branding": {
+      "primaryColor": "#2563EB",
+      "secondaryColor": "#1E40AF",
+      "logoUrl": "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?w=100",
+      "brandName": "CyberCorp Solutions",
+      "faviconUrl": ""
+    },
+    "cssOverrides": "body { font-family: Inter, sans-serif; }",
+    "findReplaceRules": [
+      {
+        "find": "CyberCorp Internal",
+        "replace": "Client Portal"
+      }
+    ],
+    "status": "Active",
+    "createdAt": "2026-11-29T05:15:06.593Z"
+  }
+]

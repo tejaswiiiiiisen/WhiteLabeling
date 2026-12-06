@@ -22,8 +22,8 @@ const domainSchema = new defaultMongoose.Schema(
       enum: ['Verified', 'Pending DNS', 'Failed'],
       default: 'Verified',
     },
-    cnameTarget: { type: String, default: 'whitelabel.macenza.com' },
-    dnsTxtRecord: { type: String, default: 'macenza-verify=v1-' + Date.now() },
+    cnameTarget: { type: String, default: 'proxy.customdomain.com' },
+    dnsTxtRecord: { type: String, default: 'wl-verify=v1-' + Date.now() },
     lastCheckedAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

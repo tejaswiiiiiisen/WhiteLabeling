@@ -302,7 +302,7 @@ exports.verifyPayment = async (req, res) => {
         subscriptionId: subscription._id,
         paidAt: now,
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     // 5. Increment plan subscriber count

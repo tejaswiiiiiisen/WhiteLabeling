@@ -435,7 +435,7 @@ function parseHtmlToAst(html, sourceUrl = '') {
         {
           id: `el-foot-copy-${Date.now()}`,
           type: 'paragraph',
-          content: `© ${new Date().getFullYear()} ${siteTitle}. All rights reserved. Powered by Macenza White-Label Engine.`,
+          content: `© ${new Date().getFullYear()} ${siteTitle}. All rights reserved. Powered by White-Label Engine.`,
           props: {},
           styles: {
             fontSize: '12px',
@@ -831,7 +831,7 @@ exports.renderPublicClonedSite = async (req, res) => {
         </head>
         <body>
           <div style="position:fixed; bottom:16px; right:16px; z-index:9999; background:rgba(15,23,42,0.9); border:1px solid rgba(255,255,255,0.2); backdrop-blur:8px; padding:6px 14px; border-radius:999px; font-size:11px; font-weight:800; color:#38BDF8; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
-            ⚡ Cloned & Managed with Macenza WhiteLabel Studio
+            ⚡ Cloned & Managed with WhiteLabel Studio
           </div>
           ${sectionsHtml}
         </body>

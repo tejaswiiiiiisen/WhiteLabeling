@@ -5,8 +5,8 @@ import { TenantBrandingConfig, WhitelabelContextType } from '../types';
 import { applyTenantTheme } from '../injector/themeInjector';
 
 export const DEFAULT_BRANDING: TenantBrandingConfig = {
-  companyName: 'Macenza HRMS',
-  legalName: 'Macenza Technologies Inc.',
+  companyName: 'Enterprise Portal',
+  legalName: 'Enterprise Technologies Inc.',
   tagline: 'Intelligent Enterprise Workspace',
   subdomain: '',
   customDomain: '',
@@ -20,11 +20,11 @@ export const DEFAULT_BRANDING: TenantBrandingConfig = {
   sidebarBg: '#0F172A',
   textColor: '#0F172A',
   fontFamily: 'Inter, system-ui, sans-serif',
-  metaTitle: 'HRMS Portal',
-  metaDescription: 'Enterprise Human Resource Management System',
+  metaTitle: 'Enterprise Portal',
+  metaDescription: 'Enterprise Cloud Management System',
   supportEmail: '',
   supportPhone: '',
-  copyrightText: '© Macenza. All rights reserved.',
+  copyrightText: '© All rights reserved.',
   isWhitelabelActive: true,
 };
 

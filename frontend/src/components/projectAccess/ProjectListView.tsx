@@ -1,404 +1,269 @@
 'use client';
-import React, { useState } from 'react';
-import { useProjectAccess, DEFAULT_PROJECTS_LIST } from '../../context/ProjectAccessContext';
+import React, { useState, useEffect } from 'react';
+import { useProjectAccess } from '../../context/ProjectAccessContext';
 import {
   Layers,
+  CheckCircle2,
+  Plus,
+  Zap,
+  Coins,
+  FolderKanban,
   Building2,
   ExternalLink,
-  Sliders,
   Eye,
-  Play,
-  CheckCircle2,
-  Download,
-  Plus,
-  Search,
-  Calendar,
-  Sparkles,
-  ChevronRight,
-  ShieldCheck,
-  X,
-  Check,
-  Star,
-  Zap,
-  RotateCcw,
-  ShoppingBag,
-  Crown,
-  LayoutGrid,
   Shield,
-  Palette,
-  Bell,
-  MoreVertical,
-  Receipt,
-  FileText,
-  Mail,
-  Phone,
-  Copy,
-  ArrowUpRight,
+  Search,
   Filter,
-  Clock,
-  Coins,
-  AlertCircle,
-  ArrowRight,
-  User,
-  Users,
+  Sparkles,
+  Globe,
+  Sliders,
+  ChevronRight,
+  X,
+  Download,
+  FileCode2,
+  FileText,
+  Trash2,
+  RefreshCw,
 } from 'lucide-react';
-import SubscriptionCheckoutModal from './SubscriptionCheckoutModal';
-import { DynamicSubscriptionData } from './DynamicSubscriptionConfirmation';
-import { WhiteLabelBannerGraphic } from './WhiteLabelBannerGraphic';
-import WebsiteClonerStudio from './WebsiteClonerStudio';
+import WhiteLabelProxyManager from './WhiteLabelProxyManager';
+import CreateWhiteLabelModal from './CreateWhiteLabelModal';
+import { WhiteLabelProxyConfig } from '../../types/whiteLabelProxy';
 
-export interface ProjectTransactionDetail {
+export interface WhitelabeledProject {
   id: string;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  customerAvatar: string;
-  avatarBg?: string;
-  companyName: string;
-  subdomain: string;
-  customUrl?: string;
-  tier?: 'Growth' | 'Professional' | 'Enterprise' | 'Custom White Label' | string;
-  projectId: 'hrms' | 'hotel';
-  plan: 'Growth' | 'Professional' | 'Enterprise' | 'Custom White Label' | string;
-  requestedUpgradePlan?: 'Growth' | 'Professional' | 'Enterprise' | 'Custom White Label' | string;
-  billingCycle: 'monthly' | 'yearly';
-  amount: number;
-  amountFormatted: string;
-  status: 'Completed' | 'Active' | 'Pending' | 'Upgrade Requested' | 'Approved & Upgraded' | 'Accepted' | 'Trial' | 'Expiring Soon' | 'Cancelled';
-  date: string;
-  paymentMethod: string;
-  paymentStatus?: 'Paid' | 'Due' | 'Cancelled';
-  nextRenewalDate?: string;
-  daysLeft?: number;
-  daysLeftText?: string;
-  licenseSeats: string;
-  invoiceNumber: string;
-  clientNotes: string;
-  upgradeReason?: string;
+  _id?: string;
+  projectName: string;
+  targetUrl: string;
+  customDomain: string;
+  branding?: {
+    primaryColor?: string;
+    secondaryColor?: string;
+    logoUrl?: string;
+    brandName?: string;
+    faviconUrl?: string;
+  };
+  cssOverrides?: string;
+  findReplaceRules?: { find: string; replace: string }[];
+  status: 'Active' | 'Draft';
+  createdAt?: string;
 }
 
-const DEFAULT_PROJECT_TRANSACTIONS: ProjectTransactionDetail[] = [
+export interface PlatformProject {
+  id: string;
+  name: string;
+  category: 'Enterprise HR' | 'Hospitality PMS' | 'Reverse Proxy Apps' | 'Custom Portal';
+  description: string;
+  url: string;
+  modulesCount: number;
+  activeModules: number;
+  connectedClients: number;
+  status: 'Active' | 'Under Setup' | 'Paused';
+  iconType: 'hrms' | 'hotel' | 'proxy' | 'custom';
+}
+
+const DEFAULT_PLATFORM_PROJECTS: PlatformProject[] = [
   {
-    id: 'TXN-HRMS-87615',
-    customerName: 'Rajesh Sharma',
-    customerEmail: 'rajesh@finedgecapital.in',
-    customerPhone: '+91 94140 23119',
-    customerAvatar: 'RS',
-    avatarBg: '#2F80ED',
-    tier: 'Growth',
-    companyName: 'FinEdge Capital Solutions',
-    subdomain: 'finedge.moments.io',
-    customUrl: 'https://finedge.moments.io',
-    projectId: 'hrms',
-    plan: 'Growth',
-    requestedUpgradePlan: 'Professional',
+    id: 'proj-hrms-suite',
+    name: 'HRMS Enterprise Platform',
+    category: 'Enterprise HR',
+    description: 'Workforce directory, biometric attendance, automated payroll processing, leaves & tax compliance.',
+    url: 'http://localhost:3000',
+    modulesCount: 13,
+    activeModules: 8,
+    connectedClients: 5,
     status: 'Active',
-    billingCycle: 'monthly',
-    amount: 89,
-    amountFormatted: '$89 / mo',
-    paymentMethod: 'Razorpay UPI Auto-Debit',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '04 Sep 2025',
-    daysLeft: 12,
-    daysLeftText: '12 days left',
-    date: '04 Sep 2026, 09:15 AM',
-    licenseSeats: '50 Seats → 200 Seats (Upgrade Pending)',
-    invoiceNumber: 'INV-2026-HRMS-0084',
-    clientNotes: 'Boutique financial advisory firm requiring strict audit trails.',
+    iconType: 'hrms',
   },
   {
-    id: 'TXN-HRMS-88320',
-    customerName: 'Sarah Jenkins',
-    customerEmail: 'sarah.j@starlightlogistics.co.uk',
-    customerPhone: '+44 20 7946 0912',
-    customerAvatar: 'SJ',
-    avatarBg: '#7B61FF',
-    tier: 'Professional',
-    companyName: 'Starlight Logistics UK',
-    subdomain: 'starlight.moments.io',
-    customUrl: 'https://starlight.moments.io',
-    projectId: 'hrms',
-    plan: 'Professional',
-    requestedUpgradePlan: 'Enterprise',
+    id: 'proj-hotel-pms',
+    name: 'Hotel Management System (PMS)',
+    category: 'Hospitality PMS',
+    description: 'Property management, room inventory, booking engine, guest check-in, folio billing & surge pricing.',
+    url: 'http://localhost:5173',
+    modulesCount: 3,
+    activeModules: 3,
+    connectedClients: 3,
     status: 'Active',
-    billingCycle: 'yearly',
-    amount: 2400,
-    amountFormatted: '$2,400 / yr',
-    paymentMethod: 'Bank Wire Transfer',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '03 Sep 2025',
-    daysLeft: 11,
-    daysLeftText: '11 days left',
-    date: '03 Sep 2026, 02:40 PM',
-    licenseSeats: '200 Seats → Unlimited',
-    invoiceNumber: 'INV-2026-HRMS-0089',
-    clientNotes: 'Logistics fleet company requiring flexible shift hours.',
+    iconType: 'hotel',
   },
   {
-    id: 'TXN-HRMS-85410',
-    customerName: 'Amitav Sen',
-    customerEmail: 'amitav@bengalurufintech.in',
-    customerPhone: '+91 98450 11223',
-    customerAvatar: 'AS',
-    avatarBg: '#27AE60',
-    tier: 'Professional',
-    companyName: 'Bengaluru FinTech Labs',
-    subdomain: 'bfl.moments.io',
-    customUrl: 'https://bfl.moments.io',
-    projectId: 'hrms',
-    plan: 'Professional',
-    requestedUpgradePlan: 'Professional',
+    id: 'proj-dynamic-proxy',
+    name: 'Dynamic Reverse Proxy Web App Suite',
+    category: 'Reverse Proxy Apps',
+    description: 'Universal reverse proxy engine injecting client branding, logos, CSS colors, and HTML text on the fly.',
+    url: 'https://proxy.macenza.io',
+    modulesCount: 6,
+    activeModules: 6,
+    connectedClients: 8,
     status: 'Active',
-    billingCycle: 'monthly',
-    amount: 199,
-    amountFormatted: '$199 / mo',
-    paymentMethod: 'Razorpay NetBanking',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '02 Sep 2025',
-    daysLeft: 10,
-    daysLeftText: '10 days left',
-    date: '02 Sep 2026, 04:20 PM',
-    licenseSeats: '150 Employee Licenses',
-    invoiceNumber: 'INV-2026-HRMS-0095',
-    clientNotes: 'Upgraded from Growth tier after Series-A funding round.',
-  },
-  {
-    id: 'TXN-HRMS-89104',
-    customerName: 'Marcus Vance',
-    customerEmail: 'm.vance@aegiscloud.com',
-    customerPhone: '+1 415 892 4410',
-    customerAvatar: 'MV',
-    avatarBg: '#F2994A',
-    tier: 'Enterprise',
-    companyName: 'Aegis Cloud Infrastructure',
-    subdomain: 'aegis.moments.io',
-    customUrl: 'https://aegis.moments.io',
-    projectId: 'hrms',
-    plan: 'Enterprise',
-    status: 'Active',
-    billingCycle: 'yearly',
-    amount: 4800,
-    amountFormatted: '$4,800 / yr',
-    paymentMethod: 'Stripe Card (•••• 8821)',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '01 Sep 2025',
-    daysLeft: 9,
-    daysLeftText: '9 days left',
-    date: '01 Sep 2026, 11:30 AM',
-    licenseSeats: '500+ Distributed Seats',
-    invoiceNumber: 'INV-2026-HRMS-0102',
-    clientNotes: 'Global cybersecurity enterprise with multi-region SSO.',
-  },
-  {
-    id: 'TXN-HRMS-82199',
-    customerName: 'Dr. Priya Nambiar',
-    customerEmail: 'priya@apexhealthtech.in',
-    customerPhone: '+91 99880 77665',
-    customerAvatar: 'PN',
-    avatarBg: '#9B51E0',
-    tier: 'Growth',
-    companyName: 'Apex HealthTech Hospitals',
-    subdomain: 'apexhealth.moments.io',
-    customUrl: 'https://apexhealth.moments.io',
-    projectId: 'hrms',
-    plan: 'Growth',
-    status: 'Active',
-    billingCycle: 'monthly',
-    amount: 89,
-    amountFormatted: '$89 / mo',
-    paymentMethod: 'Razorpay UPI',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '29 Aug 2025',
-    daysLeft: 7,
-    daysLeftText: '7 days left',
-    date: '29 Aug 2026, 05:10 PM',
-    licenseSeats: '40 Medical Staff Licenses',
-    invoiceNumber: 'INV-2026-HRMS-0078',
-    clientNotes: 'Multi-specialty hospital pilot for clinical nurse shifts.',
-  },
-  // Hotel PMS Transactions (12 Records)
-  {
-    id: 'TXN-HTL-98210',
-    customerName: 'Antoine Dubois',
-    customerEmail: 'antoine@grandazurecannes.fr',
-    customerPhone: '+33 4 93 39 00 00',
-    customerAvatar: 'AD',
-    avatarBg: '#56CCF2',
-    tier: 'Enterprise',
-    companyName: 'Grand Azure Cannes Resort',
-    subdomain: 'grandazure.moments.io',
-    customUrl: 'https://grandazure.moments.io',
-    projectId: 'hotel',
-    plan: 'Enterprise',
-    status: 'Active',
-    billingCycle: 'yearly',
-    amount: 5200,
-    amountFormatted: '$5,200 / yr',
-    paymentMethod: 'Direct Bank Wire (IBAN FR76...)',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '04 Sep 2025',
-    daysLeft: 12,
-    daysLeftText: '12 days left',
-    date: '04 Sep 2026, 01:10 PM',
-    licenseSeats: '120 Luxury Suites & Penthouse',
-    invoiceNumber: 'INV-2026-HTL-0042',
-    clientNotes: 'Luxury 5-star French Riviera resort hotel.',
-  },
-  {
-    id: 'TXN-HTL-97834',
-    customerName: 'Karan Mehra',
-    customerEmail: 'karan@tajpalacedelhi.in',
-    customerPhone: '+91 98101 22334',
-    customerAvatar: 'KM',
-    avatarBg: '#F2C94C',
-    tier: 'Growth',
-    companyName: 'The Heritage Palace Hotel',
-    subdomain: 'heritagepalace.moments.io',
-    customUrl: 'https://heritagepalace.moments.io',
-    projectId: 'hotel',
-    plan: 'Growth',
-    requestedUpgradePlan: 'Professional',
-    status: 'Active',
-    billingCycle: 'monthly',
-    amount: 79,
-    amountFormatted: '$79 / mo',
-    paymentMethod: 'Razorpay UPI Corporate',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '03 Sep 2025',
-    daysLeft: 11,
-    daysLeftText: '11 days left',
-    date: '03 Sep 2026, 03:25 PM',
-    licenseSeats: '35 Heritage Rooms → 90 Rooms',
-    invoiceNumber: 'INV-2026-HTL-0040',
-    clientNotes: 'Boutique heritage palace hotel in Jaipur.',
-  },
-  {
-    id: 'TXN-HTL-95120',
-    customerName: 'Elena Kostas',
-    customerEmail: 'elena@santorinicliffe.gr',
-    customerPhone: '+30 2286 071234',
-    customerAvatar: 'EK',
-    avatarBg: '#6FCF97',
-    tier: 'Professional',
-    companyName: 'Santorini Cliffside Suites',
-    subdomain: 'santorinicliffe.moments.io',
-    customUrl: 'https://santorinicliffe.moments.io',
-    projectId: 'hotel',
-    plan: 'Professional',
-    status: 'Active',
-    billingCycle: 'yearly',
-    amount: 2200,
-    amountFormatted: '$2,200 / yr',
-    paymentMethod: 'Stripe Business',
-    paymentStatus: 'Paid',
-    nextRenewalDate: '01 Sep 2025',
-    daysLeft: 9,
-    daysLeftText: '9 days left',
-    date: '01 Sep 2026, 04:40 PM',
-    licenseSeats: '1 Boutique Hotel · 65 Ocean Suites',
-    invoiceNumber: 'INV-2026-HTL-0038',
-    clientNotes: 'Mediterranean resort demanding dynamic weekend surge pricing.',
+    iconType: 'proxy',
   },
 ];
 
-export default function ProjectListView() {
-  const {
-    projects,
-    setSelectedProject,
-    setActiveView,
-    activePlanProjectId,
-    setActivePlanProjectId,
-    projectSubscriptionConfig,
-    setProjectSubscriptionConfig,
-  } = useProjectAccess();
+interface ProjectListViewProps {
+  activeSection?: 'whitelabels' | 'projects';
+}
 
-  const [catalogSearch, setCatalogSearch] = useState('');
-  const [activeTab, setActiveTab] = useState<'projects' | 'cloner' | 'plans' | 'history'>('projects');
-  const [selectedDrawerProject, setSelectedDrawerProject] = useState<'hrms' | 'hotel' | null>(null);
+export default function ProjectListView({ activeSection }: ProjectListViewProps) {
+  const { setSelectedProject, setActiveView } = useProjectAccess();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isCreateProxyOpen, setIsCreateProxyOpen] = useState(false);
+  const [isAddProjectModalOpen, setIsAddProjectModalOpen] = useState(false);
+  const [projectSearchQuery, setProjectSearchQuery] = useState('');
+  const [projectFilter, setProjectFilter] = useState<string>('ALL');
 
-  // Subscription Plans Modal State
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [selectedCheckoutPlan, setSelectedCheckoutPlan] = useState<any>(null);
-  const [checkoutBillingCycle, setCheckoutBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  // New Project Form State
+  const [newProjectName, setNewProjectName] = useState('');
+  const [newProjectCategory, setNewProjectCategory] = useState<'Enterprise HR' | 'Hospitality PMS' | 'Reverse Proxy Apps' | 'Custom Portal'>('Custom Portal');
+  const [newProjectUrl, setNewProjectUrl] = useState('');
+  const [newProjectDesc, setNewProjectDesc] = useState('');
 
-  // Plan billing toggle for plans view
-  const [planBillingCycle, setPlanBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [projectsList, setProjectsList] = useState<PlatformProject[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('macenza_projects_catalog');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+    }
+    return DEFAULT_PLATFORM_PROJECTS;
+  });
+
+  const [proxyConfigs, setProxyConfigs] = useState<WhiteLabelProxyConfig[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('macenza_custom_wl_proxies');
+        if (stored) return JSON.parse(stored);
+      } catch (_) {}
+    }
+    return [];
+  });
+
+  const [savedProjects, setSavedProjects] = useState<WhitelabeledProject[]>([]);
+  const [isLoadingProjects, setIsLoadingProjects] = useState(false);
+
+  const fetchSavedProjects = async () => {
+    setIsLoadingProjects(true);
+    try {
+      const res = await fetch('http://localhost:5001/api/projects');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.projects) {
+          setSavedProjects(data.projects);
+        }
+      }
+    } catch (_) {}
+    finally {
+      setIsLoadingProjects(false);
+    }
+  };
+
+  const handleDeleteSavedProject = async (id: string, name: string) => {
+    if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return;
+    try {
+      const res = await fetch(`http://localhost:5001/api/projects/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setSavedProjects((prev) => prev.filter((p) => p.id !== id && p._id !== id));
+        showToast(`🗑️ Project "${name}" deleted.`);
+      }
+    } catch (err: any) {
+      showToast(`⚠️ Could not delete project: ${err.message}`);
+    }
+  };
+
+  useEffect(() => {
+    fetchSavedProjects();
+
+    const handleDeployed = () => {
+      fetchSavedProjects();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('project-deployed', handleDeployed);
+      return () => window.removeEventListener('project-deployed', handleDeployed);
+    }
+  }, []);
+
+  useEffect(() => {
+    async function syncProxies() {
+      try {
+        const res = await fetch('http://localhost:5001/api/whitelabel/configs');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.configs) {
+            setProxyConfigs(json.configs);
+            localStorage.setItem('macenza_custom_wl_proxies', JSON.stringify(json.configs));
+          }
+        }
+      } catch (_) {}
+    }
+    syncProxies();
+  }, []);
+
+  const activeProxyCount = proxyConfigs.filter((p) => p.status === 'Active').length;
+  const completedWlCount = 12 + (activeProxyCount > 0 ? activeProxyCount : 0);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const projectTransactions = DEFAULT_PROJECT_TRANSACTIONS;
+  const handleCreateProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProjectName.trim()) {
+      showToast('⚠️ Please enter a project name.');
+      return;
+    }
 
-  const hrmsTransactions = projectTransactions.filter((t) => t.projectId === 'hrms');
-  const hotelTransactions = projectTransactions.filter((t) => t.projectId === 'hotel');
+    const newProj: PlatformProject = {
+      id: `proj-${Date.now()}`,
+      name: newProjectName.trim(),
+      category: newProjectCategory,
+      description: newProjectDesc.trim() || 'Custom white-label enterprise client portal deployment.',
+      url: newProjectUrl.trim() || 'https://client.macenza.io',
+      modulesCount: 5,
+      activeModules: 5,
+      connectedClients: 1,
+      status: 'Active',
+      iconType: 'custom',
+    };
 
-  const plansData = [
-    {
-      id: 'growth',
-      name: 'Growth',
-      monthlyPrice: 89,
-      yearlyPrice: 79,
-      yearlyTotal: 948,
-      strikePrice: '$119',
-      yearlyStrikePrice: '$1,188',
-      desc: 'Ideal for early-stage white-label deployments with essential modular access and standard branding.',
-      tag: 'Starter Suite',
-      badge: 'POPULAR',
-      features: [
-        'Up to 50 active user licenses',
-        'Standard White-Label Theme & Subdomain',
-        'Core Module Access & Permissions',
-        'Email Support (24-48 hr SLA)',
-        'Standard Analytics Dashboard',
-      ],
-    },
-    {
-      id: 'professional',
-      name: 'Professional',
-      monthlyPrice: 199,
-      yearlyPrice: 169,
-      yearlyTotal: 2028,
-      strikePrice: '$249',
-      yearlyStrikePrice: '$2,490',
-      desc: 'Advanced enterprise capabilities with custom role creation, granular feature flags, and custom domains.',
-      tag: 'Growth & Scaling',
-      badge: 'RECOMMENDED',
-      features: [
-        'Up to 250 active user licenses',
-        'Full Custom Domain & CNAME SSL',
-        'Granular Feature Flags & Access Gates',
-        'Custom Role Builder & Audit Logs',
-        'Priority Phone & Chat Support (4-hr SLA)',
-        'Automated Billing & Invoice Generator',
-      ],
-    },
-    {
-      id: 'enterprise',
-      name: 'Enterprise',
-      monthlyPrice: 499,
-      yearlyPrice: 399,
-      yearlyTotal: 4788,
-      strikePrice: '$599',
-      yearlyStrikePrice: '$5,988',
-      desc: 'Unlimited scale for high-volume enterprise organizations with dedicated multi-tenant infrastructure.',
-      tag: 'Full Enterprise',
-      badge: 'MAX POWER',
-      features: [
-        'Unlimited active user licenses',
-        'Dedicated Multi-Tenant Isolation',
-        'Full White-Label API & Webhook Access',
-        'Custom SLA & 24/7 Dedicated Account Rep',
-        'Custom SSO & Enterprise SAML',
-        'Raw Audit Log Exports & Compliance Suite',
-      ],
-    },
-  ];
+    const updated = [newProj, ...projectsList];
+    setProjectsList(updated);
+    try {
+      localStorage.setItem('macenza_projects_catalog', JSON.stringify(updated));
+    } catch (_) {}
+
+    setIsAddProjectModalOpen(false);
+    setNewProjectName('');
+    setNewProjectUrl('');
+    setNewProjectDesc('');
+    showToast(`🎉 Project "${newProj.name}" created successfully!`);
+  };
+
+  const filteredProjects = projectsList.filter((p) => {
+    const matchesFilter =
+      projectFilter === 'ALL' ||
+      (projectFilter === 'ACTIVE' && p.status === 'Active') ||
+      (projectFilter === 'ENTERPRISE' && p.category === 'Enterprise HR') ||
+      (projectFilter === 'PMS' && p.category === 'Hospitality PMS') ||
+      (projectFilter === 'PROXY' && p.category === 'Reverse Proxy Apps');
+
+    const q = projectSearchQuery.toLowerCase().trim();
+    if (!q) return matchesFilter;
+
+    return (
+      matchesFilter &&
+      (p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.url.toLowerCase().includes(q))
+    );
+  });
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
+    <div className="space-y-6 animate-fadeIn pb-16">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 animate-bounce text-xs font-bold">
@@ -407,846 +272,491 @@ export default function ProjectListView() {
         </div>
       )}
 
+      {/* ========================================================================= */}
+      {/* SECTION 1: WHITE LABELS ENGINE & 4 STAT CARDS                            */}
+      {/* ========================================================================= */}
+
       {/* Panoramic 4 Stat Cards Header Banner with White Labels Title */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#090D16] border border-slate-800 shadow-2xl p-4 sm:p-5 text-white space-y-3.5">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#090D16] border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-2xl p-4 sm:p-5 text-slate-900 dark:text-white space-y-3.5">
         {/* Subtle Ambient Depth Glows */}
         <div className="absolute top-0 right-1/4 w-96 h-48 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-80 h-40 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
 
         {/* Top Title Bar: White Labels */}
-        <div className="relative z-10 flex items-center justify-between gap-3 pb-2 border-b border-slate-800/80">
+        <div className="relative z-10 flex items-center justify-between gap-3 pb-2 border-b border-slate-200/90 dark:border-slate-800/80">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center font-bold shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shadow-xs">
               <Layers className="w-4.5 h-4.5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black tracking-tight text-white uppercase font-sans">
+                <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white uppercase font-sans">
                   White Labels
                 </h2>
-                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-400 border border-blue-500/30">
-                  Live Suites
+                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                  Reverse Proxy Engine
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 font-medium">
-                Manage white-label applications, access permissions, and subscriptions
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                Manage white-label applications, real-time website injection, and custom client domains
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex items-center p-1 bg-slate-900/90 rounded-xl border border-slate-800">
-              <button
-                onClick={() => setActiveTab('projects')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'projects'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                White Labels
-              </button>
-              <button
-                onClick={() => setActiveTab('cloner')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'cloner'
-                    ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/25 ring-1 ring-cyan-400/40'
-                    : 'text-cyan-400 hover:text-cyan-300 hover:bg-slate-800/60'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-                <span>Website Cloner Studio</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('plans')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'plans'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Plans
-              </button>
-            </div>
+            <button
+              onClick={() => setIsCreateProxyOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white shadow-md shadow-blue-500/25 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5 text-cyan-200" />
+              <span>Create White Label</span>
+            </button>
 
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-950/60 text-emerald-400 border border-emerald-800/80">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              2 Active Suites
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/80">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+              {activeProxyCount > 0 ? `${activeProxyCount} Active Proxies` : 'Active Engine'}
             </span>
           </div>
         </div>
 
         {/* 4 Distinct Vibrant Stat Cards */}
-        {activeTab !== 'cloner' && (
-          <div className="relative z-10 grid grid-cols-4 gap-3 w-full pt-1">
-            {/* 1. Total Projects (Amber / Orange Theme) */}
-            <div className="flex flex-col justify-between bg-[#111624] border border-orange-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-sm shadow-orange-500/5 hover:border-orange-500/60 hover:shadow-md hover:shadow-orange-500/10 transition-all group min-w-0">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-black text-orange-400 uppercase tracking-wider truncate">Total Projects</span>
-                <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform">
-                  <Layers className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="mt-1">
-                <div className="text-xl sm:text-2xl font-black text-white">2</div>
-                <span className="text-[10px] font-black text-orange-400 flex items-center gap-1 mt-0.5 truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse shrink-0" />
-                  Active Suites
-                </span>
-              </div>
+        <div className="relative z-10 grid grid-cols-4 gap-3 w-full pt-1">
+          {/* 1. Total Projects (Amber / Orange Theme) */}
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-orange-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-2xs hover:border-amber-400 dark:hover:border-orange-500/60 transition-all group min-w-0">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] font-black text-amber-600 dark:text-orange-400 uppercase tracking-wider truncate">Total Proxies</span>
+              <Layers className="w-3.5 h-3.5 text-slate-400 dark:text-orange-400/80 shrink-0 group-hover:scale-105 transition-transform" />
             </div>
-
-            {/* 2. In Progress / Active (Electric Cyan / Sky Blue Theme) */}
-            <div className="flex flex-col justify-between bg-[#111624] border border-cyan-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-sm shadow-cyan-500/5 hover:border-cyan-500/60 hover:shadow-md hover:shadow-cyan-500/10 transition-all group min-w-0">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider truncate">In Progress</span>
-                <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-cyan-500/30 group-hover:scale-105 transition-transform">
-                  <Zap className="w-3.5 h-3.5" />
-                </div>
+            <div className="mt-1">
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                {proxyConfigs.length > 0 ? proxyConfigs.length : 2}
               </div>
-              <div className="mt-1">
-                <div className="text-xl sm:text-2xl font-black text-white">4</div>
-                <span className="text-[10px] font-black text-cyan-400 flex items-center gap-1 mt-0.5 truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
-                  Under Provisioning
-                </span>
-              </div>
-            </div>
-
-            {/* 3. Completed White Label (Royal Violet / Purple Theme) */}
-            <div className="flex flex-col justify-between bg-[#111624] border border-purple-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-sm shadow-purple-500/5 hover:border-purple-500/60 hover:shadow-md hover:shadow-purple-500/10 transition-all group min-w-0">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-black text-purple-400 uppercase tracking-wider truncate">Completed WL</span>
-                <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-violet-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-500/30 group-hover:scale-105 transition-transform">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="mt-1">
-                <div className="text-xl sm:text-2xl font-black text-white">12</div>
-                <span className="text-[10px] font-black text-purple-400 flex items-center gap-1 mt-0.5 truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
-                  Live Deployed
-                </span>
-              </div>
-            </div>
-
-            {/* 4. Total Income / Revenue (Emerald Green / Mint Theme) */}
-            <div className="flex flex-col justify-between bg-[#111624] border border-emerald-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-sm shadow-emerald-500/5 hover:border-emerald-500/60 hover:shadow-md hover:shadow-emerald-500/10 transition-all group min-w-0">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider truncate">Total Income</span>
-                <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform">
-                  <Coins className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="mt-1">
-                <div className="text-xl sm:text-2xl font-black text-emerald-300">₹8.42L</div>
-                <span className="text-[10px] font-black text-emerald-400 flex items-center gap-1 mt-0.5 truncate">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  INR Gross
-                </span>
-              </div>
+              <span className="text-[10px] font-bold text-amber-600 dark:text-orange-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-orange-400 animate-pulse shrink-0" />
+                Active Mapped
+              </span>
             </div>
           </div>
-        )}
+
+          {/* 2. In Progress / Active (Electric Cyan / Sky Blue Theme) */}
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-cyan-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-2xs hover:border-cyan-400 dark:hover:border-cyan-500/60 transition-all group min-w-0">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 uppercase tracking-wider truncate">In Progress</span>
+              <Zap className="w-3.5 h-3.5 text-slate-400 dark:text-cyan-400/80 shrink-0 group-hover:scale-105 transition-transform" />
+            </div>
+            <div className="mt-1">
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">4</div>
+              <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse shrink-0" />
+                Under Provisioning
+              </span>
+            </div>
+          </div>
+
+          {/* 3. Completed White Label (Royal Violet / Purple Theme) */}
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-purple-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-2xs hover:border-purple-400 dark:hover:border-purple-500/60 transition-all group min-w-0">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-wider truncate">Completed WL</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-slate-400 dark:text-purple-400/80 shrink-0 group-hover:scale-105 transition-transform" />
+            </div>
+            <div className="mt-1">
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{completedWlCount}</div>
+              <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 dark:bg-purple-400 animate-pulse shrink-0" />
+                Live Deployed
+              </span>
+            </div>
+          </div>
+
+          {/* 4. Total Income / Revenue (Emerald Green / Mint Theme) */}
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-emerald-500/30 rounded-xl p-3 px-3.5 min-h-[85px] shadow-2xs hover:border-emerald-400 dark:hover:border-emerald-500/60 transition-all group min-w-0">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider truncate">Total Income</span>
+              <Coins className="w-3.5 h-3.5 text-slate-400 dark:text-emerald-400/80 shrink-0 group-hover:scale-105 transition-transform" />
+            </div>
+            <div className="mt-1">
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-emerald-300">₹8.42L</div>
+              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
+                INR Gross
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* View 1: Main Projects & Modules Catalog */}
-      {activeTab === 'projects' && (
-        <div className="space-y-4">
-          {/* Quick Launch Banner for Website Cloner Studio */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-950/60 via-[#0B1224] to-cyan-950/40 border border-cyan-500/30 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-cyan-500/25 shrink-0">
-                ⚡
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-black text-white">Universal Website Cloning & Visual Editing Studio</h3>
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                    Live Engine
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Enter any website URL to automatically extract structure, styling & components, then edit text, images, and layout visually.
-                </p>
-              </div>
+      {/* Quick Launch Banner for No-Code Reverse Proxy Engine */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#090D16] border border-slate-200/90 dark:border-blue-500/30 shadow-sm dark:shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/25 shrink-0">
+            <Zap className="w-6 h-6 text-cyan-200" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                No-Code External Website Reverse Proxy Engine
+              </h3>
+              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-50 dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-300 border border-blue-200 dark:border-cyan-500/30">
+                Live Dynamic Injector
+              </span>
             </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Map any live target website URL to a custom client domain. Real-time Node.js proxy injects brand logos, CSS colors, and executes text replacements on the fly!
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setIsCreateProxyOpen(true)}
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-xs font-black shadow-lg shadow-blue-500/20 flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 text-cyan-200" />
+            <span>Create White Label</span>
+          </button>
+        </div>
+      </div>
+
+      {/* No-Code Reverse Proxy Engine */}
+      <div className="animate-fadeIn">
+        <WhiteLabelProxyManager
+          hideHeaderBanner={true}
+          onProxyDeployed={(cfg) => {
+            setProxyConfigs((prev) => [cfg, ...prev.filter((p) => p.whiteLabelDomain !== cfg.whiteLabelDomain)]);
+            showToast(`🎉 White Label Proxy for ${cfg.whiteLabelDomain} is now LIVE!`);
+          }}
+        />
+      </div>
+
+      {/* ========================================================================= */}
+      {/* SECTION 2: DEDICATED WHITELABELED PROJECTS SECTION (SAVE & EXPORT READY)  */}
+      {/* ========================================================================= */}
+      <div id="projects-section" className="space-y-4 pt-4 border-t border-slate-200/90 dark:border-slate-800/80">
+        {/* Whitelabeled Projects Section Header Banner */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#090D16] border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/20 shrink-0">
+              <FolderKanban className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                  Whitelabeled Projects
+                </h3>
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/20 text-[#2563EB] dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
+                  Save & Export Engine
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+                Saved reverse proxy deployments with standalone Code (.zip) and Non-Code handoff packages (.zip)
+              </p>
+            </div>
+          </div>
+
+          {/* Search, Refresh & New Project Action */}
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-start md:justify-end">
+            <div className="relative w-full sm:w-60">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={projectSearchQuery}
+                onChange={(e) => setProjectSearchQuery(e.target.value)}
+                placeholder="Search whitelabeled projects..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
             <button
-              onClick={() => setActiveTab('cloner')}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-black shadow-lg shadow-cyan-500/20 flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              onClick={() => fetchSavedProjects()}
+              title="Refresh Projects"
+              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-cyan-200" />
-              <span>Launch Studio</span>
-              <ArrowRight className="w-4 h-4" />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingProjects ? 'animate-spin' : ''}`} />
+            </button>
+
+            <button
+              onClick={() => setIsCreateProxyOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-[#2563EB] hover:bg-blue-600 text-white shadow-md shadow-blue-600/25 transition-all cursor-pointer whitespace-nowrap ml-auto md:ml-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create White Label</span>
             </button>
           </div>
-
-          {(() => {
-            const list = Array.isArray(projects) && projects.length > 0 ? [...projects] : [];
-            const hasHrms = list.some((p) => p.projectId === 'hrms');
-            const hasHotel = list.some((p) => p.projectId === 'hotel');
-            if (!hasHrms) list.unshift(DEFAULT_PROJECTS_LIST[0]);
-            if (!hasHotel) list.push(DEFAULT_PROJECTS_LIST[1]);
-
-            if (catalogSearch.trim()) {
-              const q = catalogSearch.toLowerCase();
-              return list.filter((p) => {
-                const nameMatch = (p.name || '').toLowerCase().includes(q);
-                const descMatch = (p.description || '').toLowerCase().includes(q);
-                const idMatch = (p.projectId || '').toLowerCase().includes(q);
-                const modMatch = (p.modules || []).some((m: any) =>
-                  (m.name || '').toLowerCase().includes(q)
-                );
-                return nameMatch || descMatch || idMatch || modMatch;
-              });
-            }
-            return list;
-          })().map((proj) => {
-            const isHrms = proj.projectId === 'hrms';
-            const totalModules = isHrms ? 13 : proj.totalModules || 3;
-            const totalFeatures = isHrms ? 71 : proj.totalFeatures || 10;
-            const enabledFeatures = isHrms ? 47 : proj.enabledFeatures || 10;
-            const enabledModules = isHrms ? 8 : proj.enabledModules || 3;
-            const pKey = isHrms ? 'hrms' : 'hotel';
-            const cfg = projectSubscriptionConfig?.[pKey] || {
-              selectedPlanId: isHrms ? 'professional' : 'growth',
-              billingCycle: isHrms ? 'yearly' : 'monthly',
-            };
-
-            const dedicatedCount = isHrms ? hrmsTransactions.length : hotelTransactions.length;
-            const upgradeCount = (isHrms ? hrmsTransactions : hotelTransactions).filter(
-              (t) => t.status === 'Upgrade Requested'
-            ).length;
-
-            return (
-              <div
-                key={proj._id || proj.projectId}
-                className={`rounded-2xl shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col border border-slate-200 dark:border-slate-800 ${
-                  isHrms
-                    ? 'bg-gradient-to-b from-[#F7FAFF] via-[#FBFCFF] to-[#F5F9FF] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900'
-                    : 'bg-gradient-to-b from-[#FFFDF9] via-[#FFFEFA] to-[#FFFBF5] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900'
-                }`}
-              >
-                {/* TOP SECTION: Header Row */}
-                <div
-                  className={`px-5 py-3.5 flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 ${
-                    isHrms
-                      ? 'bg-gradient-to-r from-blue-50/50 via-indigo-50/20 to-transparent dark:from-blue-950/40 dark:to-slate-900'
-                      : 'bg-gradient-to-r from-orange-50/50 via-amber-50/20 to-transparent dark:from-orange-950/40 dark:to-slate-900'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    {/* Glossy Rounded Icon */}
-                    <div
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-md shrink-0 ${
-                        isHrms
-                          ? 'bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-600 shadow-indigo-500/20 ring-1 ring-white/30'
-                          : 'bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 shadow-orange-500/20 ring-1 ring-white/30'
-                      }`}
-                    >
-                      {isHrms ? <Layers className="w-5 h-5" /> : <Building2 className="w-5 h-5" />}
-                    </div>
-
-                    {/* Project Info & Badges */}
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-                          {proj.name}
-                        </h3>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-200 dark:border-blue-900/60">
-                          {isHrms ? 'Core HRMS Suite' : 'Hospitality PMS Suite'}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/80 dark:text-purple-300 border border-purple-200 dark:border-purple-900/60 flex items-center gap-1">
-                          <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                          <span>
-                            Plan: {cfg.selectedPlanId.toUpperCase()} ({cfg.billingCycle})
-                          </span>
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        <p className="font-medium truncate max-w-sm sm:max-w-md">
-                          {isHrms
-                            ? 'Enterprise Human Resource & Workforce Management System'
-                            : 'Complete Hotel Property Management, Guest Check-In & Reservations ERP'}
-                        </p>
-
-                        <div className="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 font-semibold">
-                          <span className="text-slate-400 font-normal">URL:</span>
-                          <a
-                            href={proj.projectUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="hover:underline flex items-center gap-0.5 font-mono"
-                          >
-                            <span>{proj.projectUrl}</span>
-                            <ExternalLink className="w-2.5 h-2.5 text-blue-500" />
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Active Status Badge on Right */}
-                  <div className="shrink-0">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Active
-                    </span>
-                  </div>
-                </div>
-
-                {/* MIDDLE SECTION: 4 Quick Actions + Ratio Widget + Subscription Plans & Previews */}
-                <div
-                  className={`px-5 py-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 ${
-                    isHrms ? 'bg-[#F1F6FE]/60 dark:bg-slate-950/60' : 'bg-[#FFF7EF]/60 dark:bg-slate-950/60'
-                  }`}
-                >
-                  {/* Left: 4 Quick Access Action Cards */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 min-w-0">
-                    {/* 1. Module Access */}
-                    <div
-                      onClick={() => {
-                        setSelectedProject(proj);
-                        setActiveView('manage-access');
-                      }}
-                      className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 group-hover:scale-105 transition-transform">
-                        <LayoutGrid className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
-                          Module Access
-                        </h4>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate">
-                          Configure visibility
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 2. Roles & Permissions */}
-                    <div
-                      onClick={() => {
-                        setSelectedProject(proj);
-                        setActiveView('manage-access');
-                      }}
-                      className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
-                        <Shield className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
-                          Roles & Permissions
-                        </h4>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate">
-                          Manage user roles
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 3. Branding */}
-                    <div
-                      onClick={() => {
-                        setSelectedProject(proj);
-                        setActiveView('branding');
-                      }}
-                      className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-105 transition-transform">
-                        <Palette className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
-                          Branding
-                        </h4>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate">
-                          Colors & identity
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* 4. Notifications */}
-                    <div
-                      onClick={() => {
-                        showToast(`✓ Notification preferences for ${proj.name} ready.`);
-                      }}
-                      className="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 group-hover:scale-105 transition-transform">
-                        <Bell className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-black text-slate-900 dark:text-slate-100 leading-tight truncate">
-                          Notifications
-                        </h4>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate">
-                          Alerts & emails
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Vertical Divider */}
-                  <div className="hidden lg:block w-[1px] h-9 bg-slate-200 dark:bg-slate-800 shrink-0" />
-
-                  {/* Permission Ratio Widget */}
-                  <div className="flex items-center gap-2.5 shrink-0 min-w-[135px] p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
-                    <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                      <ShieldCheck className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="space-y-0.5">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-xs font-black text-slate-900 dark:text-slate-100 font-mono">
-                          {enabledModules}/{totalModules} Mods
-                        </span>
-                        <span className="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400">
-                          ({Math.round((enabledFeatures / totalFeatures) * 100)}%)
-                        </span>
-                      </div>
-                      <div className="w-20 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-500"
-                          style={{ width: `${Math.round((enabledFeatures / totalFeatures) * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Vertical Divider */}
-                  <div className="hidden lg:block w-[1px] h-9 bg-slate-200 dark:bg-slate-800 shrink-0" />
-
-                  {/* Right: Subscription Plans Button + Action Buttons */}
-                  <div className="flex flex-col gap-1.5 shrink-0 w-full sm:w-[210px]">
-                    {/* Subscription Plans Button */}
-                    <button
-                      onClick={() => {
-                        const pId = (proj.projectId === 'hotel' ? 'hotel' : 'hrms') as 'hrms' | 'hotel';
-                        setActivePlanProjectId(pId);
-                        setActiveTab('plans');
-                        showToast(`✓ Opened Subscription Plans for ${proj.name}!`);
-                      }}
-                      className="w-full bg-gradient-to-r from-[#5443F4] via-[#5F50F6] to-[#7163FB] hover:from-[#4937E8] hover:to-[#6555F5] text-white shadow-xs rounded-xl px-3 py-1.5 flex items-center justify-between group cursor-pointer transition-all duration-200"
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="w-6.5 h-6.5 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0">
-                          <Crown className="w-3.5 h-3.5 text-white fill-white/30" />
-                        </div>
-                        <div className="text-left">
-                          <div className="text-[11px] font-black text-white leading-tight">
-                            Subscription Plans
-                          </div>
-                          <div className="text-[9px] text-violet-100 font-bold leading-tight">
-                            Growth · Professional · Enterprise
-                          </div>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-white group-hover:translate-x-0.5 transition-transform shrink-0" />
-                    </button>
-
-                    {/* Bottom Two Action Buttons */}
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <button
-                        onClick={() => {
-                          setSelectedProject(proj);
-                          setActiveView('trial-preview');
-                        }}
-                        className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-[11px] shadow-2xs transition-colors cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                        <span>Preview</span>
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          setSelectedProject(proj);
-                          setActiveView('trial-preview');
-                        }}
-                        className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-[11px] shadow-2xs transition-colors cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Start Trial</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Dedicated Project Payment & Upgrade Bar */}
-                <div
-                  className={`px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 border-t ${
-                    isHrms
-                      ? 'bg-blue-50/70 dark:bg-slate-900/90 border-blue-100 dark:border-slate-800'
-                      : 'bg-orange-50/70 dark:bg-slate-900/90 border-orange-100 dark:border-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Receipt
-                      className={`w-4 h-4 ${
-                        isHrms ? 'text-blue-600 dark:text-blue-400' : 'text-orange-600 dark:text-orange-400'
-                      }`}
-                    />
-                    <span className="text-xs font-black text-slate-800 dark:text-slate-200">
-                      {isHrms ? 'HRMS' : 'Hotel PMS'} Dedicated Payment History:
-                    </span>
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                      {dedicatedCount} Dedicated Subscribers ·{' '}
-                      <span className="text-amber-600 dark:text-amber-400 font-extrabold inline-flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                        {upgradeCount} Upgrade Requests
-                      </span>
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      setSelectedDrawerProject(isHrms ? 'hrms' : 'hotel');
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer shadow-xs ${
-                      isHrms
-                        ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-500/20'
-                        : 'bg-orange-600 hover:bg-orange-500 text-white shadow-orange-500/20'
-                    }`}
-                  >
-                    <Receipt className="w-3.5 h-3.5" />
-                    <span>View {isHrms ? 'HRMS' : 'Hotel'} History & Upgrades</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* BOTTOM FOOTER */}
-                <div
-                  className={`px-5 py-2 flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs border-t border-slate-100 dark:border-slate-800/60 ${
-                    isHrms ? 'bg-[#F3F7FE]/60 dark:bg-slate-950/60' : 'bg-[#FFF6EC]/60 dark:bg-slate-950/60'
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 font-medium">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Last Updated: 03 Sep 2026, 10:30 AM</span>
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      setSelectedProject(proj);
-                      setActiveView('manage-access');
-                    }}
-                    className="p-1 rounded hover:bg-white/80 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
         </div>
-      )}
 
-      {/* View: Universal Website Cloner & Visual Editing Studio */}
-      {activeTab === 'cloner' && (
-        <div className="animate-fadeIn">
-          <WebsiteClonerStudio onBackToSuites={() => setActiveTab('projects')} />
-        </div>
-      )}
-
-      {/* View 2: Subscription Plans Tab */}
-      {activeTab === 'plans' && (
-        <div className="py-8 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl animate-fadeIn space-y-8">
-          {/* Project Scope Switcher Bar */}
-          <div className="flex flex-col items-center justify-center text-center">
-            <div className="inline-flex items-center p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs gap-2">
-              <button
-                onClick={() => {
-                  setActivePlanProjectId('hrms');
-                  showToast('✓ Switched to HRMS Project Subscription Plans!');
-                }}
-                className={`flex items-center gap-2 px-5 py-2 rounded-xl font-black text-xs transition-all cursor-pointer ${
-                  activePlanProjectId === 'hrms'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700'
-                }`}
-              >
-                <Layers className="w-4 h-4" />
-                <span>HRMS Project</span>
-                <span
-                  className={`text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase ${
-                    activePlanProjectId === 'hrms' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700'
-                  }`}
-                >
-                  {projectSubscriptionConfig?.hrms?.selectedPlanId || 'Professional'}
-                </span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setActivePlanProjectId('hotel');
-                  showToast('✓ Switched to Hotel Management Project Subscription Plans!');
-                }}
-                className={`flex items-center gap-2 px-5 py-2 rounded-xl font-black text-xs transition-all cursor-pointer ${
-                  activePlanProjectId === 'hotel'
-                    ? 'bg-orange-600 text-white shadow-md shadow-orange-500/25'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700'
-                }`}
-              >
-                <Building2 className="w-4 h-4" />
-                <span>Hotel Management System</span>
-                <span
-                  className={`text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase ${
-                    activePlanProjectId === 'hotel' ? 'bg-white/20 text-white' : 'bg-orange-100 text-orange-700'
-                  }`}
-                >
-                  {projectSubscriptionConfig?.hotel?.selectedPlanId || 'Growth'}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Choose Billing Cycle Toggle */}
-          <div className="flex flex-col items-center justify-center text-center">
-            <span className="text-[11px] font-black tracking-widest text-slate-500 dark:text-slate-400 uppercase mb-3 font-mono">
-              CHOOSE YOUR BILLING CYCLE
-            </span>
-            <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-slate-200 dark:border-slate-700">
-              <button
-                onClick={() => setPlanBillingCycle('monthly')}
-                className={`px-7 py-2 rounded-full font-bold text-xs transition-all cursor-pointer ${
-                  planBillingCycle === 'monthly'
-                    ? 'bg-[#7065F0] text-white shadow-md shadow-[#7065F0]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                onClick={() => setPlanBillingCycle('yearly')}
-                className={`px-6 py-2 rounded-full font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
-                  planBillingCycle === 'yearly'
-                    ? 'bg-[#7065F0] text-white shadow-md shadow-[#7065F0]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <span>Yearly</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    planBillingCycle === 'yearly'
-                      ? 'bg-white/20 text-white'
-                      : 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300'
-                  }`}
-                >
-                  10% Off
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* 3 Pricing Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
-            {plansData.map((plan) => {
-              const curPrice = planBillingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
-              const curStrike = planBillingCycle === 'yearly' ? plan.yearlyStrikePrice : plan.strikePrice;
-              const isSelected =
-                (projectSubscriptionConfig?.[activePlanProjectId]?.selectedPlanId || 'professional') ===
-                plan.id;
+        {/* Whitelabeled Projects Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {savedProjects
+            .filter((p) => {
+              const q = projectSearchQuery.toLowerCase().trim();
+              if (!q) return true;
+              return (
+                (p.projectName && p.projectName.toLowerCase().includes(q)) ||
+                (p.targetUrl && p.targetUrl.toLowerCase().includes(q)) ||
+                (p.customDomain && p.customDomain.toLowerCase().includes(q))
+              );
+            })
+            .map((proj) => {
+              const primaryColor = proj.branding?.primaryColor || '#2563EB';
+              const secondaryColor = proj.branding?.secondaryColor || '#1E40AF';
+              const logoUrl = proj.branding?.logoUrl;
+              const projectId = proj.id || proj._id || 'proj';
+              const apiBase = 'http://localhost:5001';
 
               return (
                 <div
-                  key={plan.id}
-                  className={`rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 border ${
-                    isSelected
-                      ? 'border-blue-600 dark:border-blue-500 ring-4 ring-blue-500/20 shadow-xl bg-gradient-to-b from-blue-50/40 via-white to-white dark:from-blue-950/30 dark:via-slate-900 dark:to-slate-900'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
-                  }`}
+                  key={projectId}
+                  className="rounded-2xl p-4 sm:p-5 bg-white dark:bg-[#090D16] border border-slate-200/90 dark:border-slate-800 hover:border-blue-400/60 dark:hover:border-blue-500/50 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 text-slate-900 dark:text-white group"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                        {plan.tag}
-                      </span>
-                      {plan.badge && (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                          {plan.badge}
-                        </span>
-                      )}
-                    </div>
+                  {/* Top Row: Icon/Logo, Name & Status Badge */}
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {logoUrl ? (
+                          <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                            <img src={logoUrl} alt={proj.projectName} className="w-full h-full object-contain" />
+                          </div>
+                        ) : (
+                          <div
+                            style={{ backgroundColor: primaryColor }}
+                            className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-md shrink-0 shadow-blue-500/20"
+                          >
+                            <Globe className="w-5 h-5" />
+                          </div>
+                        )}
 
-                    <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                      {plan.name}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                      {plan.desc}
-                    </p>
-
-                    <div className="mt-4 flex items-baseline gap-2">
-                      <span className="text-3xl font-black text-slate-900 dark:text-white font-mono">
-                        ${curPrice}
-                      </span>
-                      <span className="text-xs text-slate-400 line-through font-mono">{curStrike}</span>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">
-                        / {planBillingCycle === 'yearly' ? 'mo (billed yr)' : 'month'}
-                      </span>
-                    </div>
-
-                    <div className="mt-6 space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
-                      {plan.features.map((feat, fIdx) => (
-                        <div key={fIdx} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span>{feat}</span>
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-black text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            {proj.projectName}
+                          </h4>
+                          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 font-mono truncate block">
+                            CNAME: {proj.customDomain || 'proxy.macenza.io'}
+                          </span>
                         </div>
-                      ))}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/80">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+                          {proj.status || 'Active'}
+                        </span>
+                        <button
+                          onClick={() => handleDeleteSavedProject(projectId, proj.projectName)}
+                          title="Delete Project"
+                          className="p-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Target URL */}
+                    <div className="flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-mono font-semibold">
+                      <span className="text-slate-400 font-sans font-normal text-[11px]">Target:</span>
+                      <a
+                        href={proj.targetUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:underline flex items-center gap-1 truncate"
+                      >
+                        <span className="truncate">{proj.targetUrl}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    </div>
+
+                    {/* Color Scheme & Rules Pill */}
+                    <div className="flex items-center gap-2 pt-1">
+                      <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 dark:bg-[#111624] border border-slate-200/80 dark:border-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                        <span className="text-[10px] uppercase font-bold text-slate-400">Colors:</span>
+                        <span
+                          style={{ backgroundColor: primaryColor }}
+                          className="w-3 h-3 rounded-full border border-black/10 inline-block shadow-2xs"
+                          title={`Primary: ${primaryColor}`}
+                        />
+                        <span
+                          style={{ backgroundColor: secondaryColor }}
+                          className="w-3 h-3 rounded-full border border-black/10 inline-block shadow-2xs"
+                          title={`Secondary: ${secondaryColor}`}
+                        />
+                      </div>
+
+                      <div className="px-2 py-1 rounded-lg bg-slate-50 dark:bg-[#111624] border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                        {(proj.findReplaceRules || []).length} Text Rules
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800">
-                    <button
-                      onClick={() => {
-                        setSelectedCheckoutPlan(plan);
-                        setCheckoutBillingCycle(planBillingCycle);
-                        setIsCheckoutOpen(true);
-                      }}
-                      className={`w-full py-3 rounded-2xl font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs ${
-                        isSelected
-                          ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-500/25'
-                          : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100'
-                      }`}
+                  {/* Card Middle: 2 Standalone Export Buttons (Code & Non-Code) */}
+                  <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                    <a
+                      href={`${apiBase}/api/projects/${projectId}/export/code`}
+                      download={`${proj.projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-proxy-code.zip`}
+                      className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-blue-50 dark:bg-slate-800/80 dark:hover:bg-blue-900/30 text-slate-700 hover:text-blue-700 dark:text-slate-200 dark:hover:text-blue-300 border border-slate-200/80 hover:border-blue-300 dark:border-slate-700 font-bold text-xs transition-all flex items-center justify-between cursor-pointer group/btn"
                     >
-                      <span>{isSelected ? 'Active Subscription' : `Upgrade to ${plan.name}`}</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileCode2 className="w-4 h-4 text-[#2563EB] shrink-0" />
+                        <span className="truncate">Download Code (.zip)</span>
+                      </div>
+                      <Download className="w-3.5 h-3.5 text-slate-400 group-hover/btn:text-[#2563EB] shrink-0 transition-colors" />
+                    </a>
+
+                    <a
+                      href={`${apiBase}/api/projects/${projectId}/export/non-code`}
+                      download={`${proj.projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-non-code-pack.zip`}
+                      className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-emerald-50 dark:bg-slate-800/80 dark:hover:bg-emerald-900/30 text-slate-700 hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-300 border border-slate-200/80 hover:border-emerald-300 dark:border-slate-700 font-bold text-xs transition-all flex items-center justify-between cursor-pointer group/btn"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="truncate">Download Non-Code Pack (.zip)</span>
+                      </div>
+                      <Download className="w-3.5 h-3.5 text-slate-400 group-hover/btn:text-emerald-600 shrink-0 transition-colors" />
+                    </a>
+                  </div>
+
+                  {/* Card Bottom: Live Preview Action */}
+                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                    <a
+                      href={`${apiBase}/api/whitelabel/proxy/view/${projectId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#2563EB] dark:text-blue-400 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Live Preview</span>
+                    </a>
                   </div>
                 </div>
               );
             })}
-          </div>
         </div>
-      )}
 
-      {/* Dedicated Project History Drawer Modal */}
-      {selectedDrawerProject && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end animate-fadeIn">
-          <div className="w-full max-w-2xl bg-white dark:bg-slate-900 h-full overflow-y-auto shadow-2xl p-6 sm:p-8 flex flex-col justify-between">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold ${
-                      selectedDrawerProject === 'hrms' ? 'bg-blue-600' : 'bg-orange-600'
-                    }`}
-                  >
-                    {selectedDrawerProject === 'hrms' ? (
-                      <Layers className="w-5 h-5" />
-                    ) : (
-                      <Building2 className="w-5 h-5" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">
-                      {selectedDrawerProject === 'hrms' ? 'HRMS Project' : 'Hotel Management System'}{' '}
-                      Dedicated History
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Subscribers, active plans, and pending upgrade requests.
-                    </p>
-                  </div>
+        {savedProjects.length === 0 && (
+          <div className="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 p-8 text-center bg-white dark:bg-[#090D16]">
+            <FolderKanban className="w-10 h-10 text-slate-400 mx-auto mb-2 opacity-60" />
+            <h4 className="text-sm font-black text-slate-900 dark:text-white">No Whitelabeled Projects Yet</h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1 mb-4">
+              Create and deploy your first white-label proxy website to download standalone Code and Non-Code bundles.
+            </p>
+            <button
+              onClick={() => setIsCreateProxyOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-[#2563EB] hover:bg-blue-600 text-white shadow-md shadow-blue-600/25 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create White Label</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Add Project Modal */}
+      {isAddProjectModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-lg bg-white dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl text-slate-900 dark:text-white space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">
+                  <FolderKanban className="w-5 h-5" />
                 </div>
-
-                <button
-                  onClick={() => setSelectedDrawerProject(null)}
-                  className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <div>
+                  <h3 className="text-base font-black text-slate-900 dark:text-white">Add New Platform Project</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Configure new application suite or tenant portal</p>
+                </div>
               </div>
-
-              {/* Transactions List */}
-              <div className="space-y-3">
-                {(selectedDrawerProject === 'hrms' ? hrmsTransactions : hotelTransactions).map((txn) => (
-                  <div
-                    key={txn.id}
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-xs text-slate-900 dark:text-white">
-                            {txn.companyName}
-                          </span>
-                          <span className="text-[10px] font-mono font-bold text-slate-400">
-                            ({txn.id})
-                          </span>
-                        </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                          {txn.customerName} · {txn.customerEmail}
-                        </div>
-                      </div>
-
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                          txn.status === 'Active'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : txn.status === 'Upgrade Requested'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200 animate-pulse'
-                            : 'bg-blue-50 text-blue-700 border-blue-200'
-                        }`}
-                      >
-                        {txn.status}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                      <span className="font-bold text-slate-600 dark:text-slate-400">
-                        Plan: {txn.plan} ({txn.billingCycle})
-                      </span>
-                      <span className="font-black text-slate-900 dark:text-white font-mono">
-                        {txn.amountFormatted}
-                      </span>
-                    </div>
-
-                    {txn.upgradeReason && (
-                      <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 font-medium">
-                        <strong>Upgrade Reason:</strong> {txn.upgradeReason}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
               <button
-                onClick={() => setSelectedDrawerProject(null)}
-                className="w-full py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black text-xs"
+                onClick={() => setIsAddProjectModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Close Drawer
+                <X className="w-5 h-5" />
               </button>
             </div>
+
+            <form onSubmit={handleCreateProject} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Project Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. CRM Customer Portal"
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Category
+                </label>
+                <select
+                  value={newProjectCategory}
+                  onChange={(e) => setNewProjectCategory(e.target.value as any)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                >
+                  <option value="Enterprise HR">Enterprise HR</option>
+                  <option value="Hospitality PMS">Hospitality PMS</option>
+                  <option value="Reverse Proxy Apps">Reverse Proxy Apps</option>
+                  <option value="Custom Portal">Custom Portal</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Deployment / Target URL
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="https://app.example.com or http://localhost:4000"
+                  value={newProjectUrl}
+                  onChange={(e) => setNewProjectUrl(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Brief summary of application capabilities and modules..."
+                  value={newProjectDesc}
+                  onChange={(e) => setNewProjectDesc(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsAddProjectModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/25 cursor-pointer"
+                >
+                  Save Project
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
 
-      {/* Subscription Checkout Modal */}
-      {isCheckoutOpen && selectedCheckoutPlan && (
-        <SubscriptionCheckoutModal
-          isOpen={isCheckoutOpen}
-          onClose={() => setIsCheckoutOpen(false)}
-          projectId={activePlanProjectId}
-          projectName={activePlanProjectId === 'hotel' ? 'Hotel Management System' : 'HRMS Project'}
-          selectedPlan={selectedCheckoutPlan}
-          billingCycle={checkoutBillingCycle}
-          onSuccess={(subscriptionData: DynamicSubscriptionData) => {
-            setIsCheckoutOpen(false);
-            showToast(`✓ Upgraded ${subscriptionData.projectName} to ${subscriptionData.planName}!`);
-            if (setProjectSubscriptionConfig) {
-              setProjectSubscriptionConfig((prev) => ({
-                ...prev,
-                [activePlanProjectId]: {
-                  selectedPlanId: selectedCheckoutPlan.id,
-                  billingCycle: checkoutBillingCycle,
-                  activeFeatures: selectedCheckoutPlan.features || [],
-                },
-              }));
-            }
-          }}
-        />
-      )}
+      {/* Create White Label Modal */}
+      <CreateWhiteLabelModal
+        isOpen={isCreateProxyOpen}
+        onClose={() => setIsCreateProxyOpen(false)}
+        onSuccess={(cfg) => {
+          setProxyConfigs((prev) => [cfg, ...prev.filter((p) => p.whiteLabelDomain !== cfg.whiteLabelDomain)]);
+          showToast(`🎉 White Label Proxy for ${cfg.whiteLabelDomain} deployed!`);
+        }}
+      />
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const WhiteLabelBannerGraphic: React.FC = () => {
         {/* Background Ambient Glow & Sparkle Particles (Fast-Slow Glow Loop - 3.2s) */}
         <div className="absolute inset-0 pointer-events-none">
         {/* Soft Background Radial Light */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[440px] h-[250px] bg-gradient-to-r from-purple-600/30 via-indigo-600/35 to-cyan-500/30 rounded-full blur-3xl animate-laptop-glow-fast" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[440px] h-[250px] bg-gradient-to-r from-blue-400/20 via-indigo-400/20 to-cyan-400/20 dark:from-purple-600/30 dark:via-indigo-600/35 dark:to-cyan-500/30 rounded-full blur-3xl opacity-40 dark:opacity-100 animate-laptop-glow-fast" />
 
         {/* Twinkling Sparkle Stars (Fast Twinkle 0% == 100% Seamless) */}
         <div className="absolute top-2 left-36 animate-star-fast-a text-cyan-300 text-sm font-bold">✦</div>
@@ -81,21 +81,21 @@ export const WhiteLabelBannerGraphic: React.FC = () => {
       {/* LEFT SIDE FLOATING CARDS */}
       <div className="absolute left-0 flex flex-col gap-10 z-20">
         {/* Card 1: Custom Branding */}
-        <div className="animate-card-float-a-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-md">
-          <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 shrink-0 shadow-xs">
+        <div className="animate-card-float-a-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-700/80 shadow-md dark:shadow-2xl backdrop-blur-md">
+          <div className="w-6 h-6 rounded-lg bg-cyan-50 dark:bg-cyan-500/20 border border-cyan-200 dark:border-cyan-400/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0 shadow-xs">
             <Palette className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[11.5px] font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+          <span className="text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 tracking-tight whitespace-nowrap">
             Custom Branding
           </span>
         </div>
 
         {/* Card 2: Custom Domain */}
-        <div className="animate-card-float-b-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-md">
-          <div className="w-6 h-6 rounded-lg bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-400 shrink-0 shadow-xs">
+        <div className="animate-card-float-b-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-700/80 shadow-md dark:shadow-2xl backdrop-blur-md">
+          <div className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-500/20 border border-blue-200 dark:border-blue-400/40 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 shadow-xs">
             <Globe className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[11.5px] font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+          <span className="text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 tracking-tight whitespace-nowrap">
             Custom Domain
           </span>
         </div>
@@ -181,9 +181,9 @@ export const WhiteLabelBannerGraphic: React.FC = () => {
         </div>
 
         {/* Floating "White Label" Pill Tag near Laptop Base */}
-        <div className="animate-card-float-a-fast absolute -bottom-3 -left-6 z-40 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-2 border-cyan-400/80 shadow-xl shadow-cyan-500/30 backdrop-blur-md">
-          <Tag className="w-3.5 h-3.5 text-cyan-300" />
-          <span className="text-[11px] font-black text-white tracking-wide">
+        <div className="animate-card-float-a-fast absolute -bottom-3 -left-6 z-40 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-gradient-to-r dark:from-blue-950 dark:via-slate-900 dark:to-indigo-950 border-2 border-blue-500 dark:border-cyan-400/80 shadow-lg dark:shadow-cyan-500/30 backdrop-blur-md">
+          <Tag className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-300" />
+          <span className="text-[11px] font-black text-slate-800 dark:text-white tracking-wide">
             White Label
           </span>
         </div>
@@ -192,31 +192,31 @@ export const WhiteLabelBannerGraphic: React.FC = () => {
       {/* RIGHT SIDE FLOATING CARDS */}
       <div className="absolute right-0 flex flex-col gap-4 z-20">
         {/* Card 1: Logo & Identity */}
-        <div className="animate-card-float-a-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-md">
-          <div className="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-400 shrink-0 shadow-xs">
+        <div className="animate-card-float-a-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-700/80 shadow-md dark:shadow-2xl backdrop-blur-md">
+          <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0 shadow-xs">
             <Shield className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[11.5px] font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+          <span className="text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 tracking-tight whitespace-nowrap">
             Logo & Identity
           </span>
         </div>
 
         {/* Card 2: Module Access */}
-        <div className="animate-card-float-b-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-md">
-          <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 shrink-0 shadow-xs">
+        <div className="animate-card-float-b-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-700/80 shadow-md dark:shadow-2xl backdrop-blur-md">
+          <div className="w-6 h-6 rounded-lg bg-cyan-50 dark:bg-cyan-500/20 border border-cyan-200 dark:border-cyan-400/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0 shadow-xs">
             <Lock className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[11.5px] font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+          <span className="text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 tracking-tight whitespace-nowrap">
             Module Access
           </span>
         </div>
 
         {/* Card 3: Tenant Control */}
-        <div className="animate-card-float-a-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-md">
-          <div className="w-6 h-6 rounded-lg bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-400 shrink-0 shadow-xs">
+        <div className="animate-card-float-a-fast flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-700/80 shadow-md dark:shadow-2xl backdrop-blur-md">
+          <div className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-500/20 border border-purple-200 dark:border-purple-400/40 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 shadow-xs">
             <Users className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[11.5px] font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+          <span className="text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 tracking-tight whitespace-nowrap">
             Tenant Control
           </span>
         </div>

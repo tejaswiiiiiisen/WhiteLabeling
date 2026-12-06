@@ -17,7 +17,7 @@ export default function SubscriptionsTab() {
 
   const planTiers = [
     { name: 'Growth Tier', price: '$99', cycle: 'mo', features: ['Up to 50 Users', 'Standard Branding', '1 Custom Subdomain', 'Email Support'] },
-    { name: 'Professional HRMS', price: '$199', cycle: 'mo', features: ['Up to 250 Users', 'Full White-Label Suite', 'Custom CNAME Domain', 'Payroll & Tax Automation', 'Priority Support'] },
+    { name: 'Professional Suite', price: '$199', cycle: 'mo', features: ['Up to 250 Users', 'Full White-Label Suite', 'Custom CNAME Domain', 'Payroll & Tax Automation', 'Priority Support'] },
     {
       name: 'Custom White Label',
       price: '₹10,000',

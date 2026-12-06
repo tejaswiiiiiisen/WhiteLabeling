@@ -175,7 +175,7 @@ async function ensureSeedData() {
     const flagCount = await FeatureFlag.countDocuments();
     if (flagCount === 0) {
       await FeatureFlag.insertMany([
-        { key: 'ai_chatbot', name: 'Macenza AI Chatbot & Knowledge Assistant', category: 'Artificial Intelligence', isGlobalEnabled: true, allowedPlans: ['Professional', 'Enterprise'], rolloutStatus: 'GA' },
+        { key: 'ai_chatbot', name: 'AI Chatbot & Knowledge Assistant', category: 'Artificial Intelligence', isGlobalEnabled: true, allowedPlans: ['Professional', 'Enterprise'], rolloutStatus: 'GA' },
         { key: 'payroll_engine', name: 'Automated Multi-Country Payroll Engine', category: 'Finance', isGlobalEnabled: true, allowedPlans: ['Professional', 'Enterprise'], rolloutStatus: 'GA' },
         { key: 'custom_domain', name: 'White-Label Custom Domain & SSL', category: 'Branding', isGlobalEnabled: true, allowedPlans: ['Growth', 'Professional', 'Enterprise'], rolloutStatus: 'GA' },
         { key: 'facial_biometric_sync', name: 'Hardware Biometric & Face Check-in Sync', category: 'Attendance', isGlobalEnabled: true, allowedPlans: ['Enterprise'], rolloutStatus: 'Beta' },
@@ -186,9 +186,9 @@ async function ensureSeedData() {
     const domainCount = await WhiteLabelDomain.countDocuments();
     if (domainCount === 0) {
       await WhiteLabelDomain.insertMany([
-        { domain: 'portal.cloudscale.io', companyName: 'CloudScale Global', resellerName: 'CloudScale Global Solutions', type: 'Custom Domain', sslStatus: 'Active', verificationStatus: 'Verified', cnameTarget: 'whitelabel.macenza.com' },
-        { domain: 'hrms.apexagency.co', companyName: 'Apex Digital HR', resellerName: 'Apex Digital HR Agency', type: 'Custom Domain', sslStatus: 'Active', verificationStatus: 'Verified', cnameTarget: 'whitelabel.macenza.com' },
-        { domain: 'acme.macenza.com', companyName: 'Acme Corporation', resellerName: 'Direct / System', type: 'Subdomain', sslStatus: 'Active', verificationStatus: 'Verified', cnameTarget: 'whitelabel.macenza.com' },
+        { domain: 'portal.cloudscale.io', companyName: 'CloudScale Global', resellerName: 'CloudScale Global Solutions', type: 'Custom Domain', sslStatus: 'Active', verificationStatus: 'Verified', cnameTarget: 'whitelabel.customdomain.com' },
+        { domain: 'portal.apexagency.co', companyName: 'Apex Digital HR', resellerName: 'Apex Digital HR Agency', type: 'Custom Domain', sslStatus: 'Active', verificationStatus: 'Verified', cnameTarget: 'whitelabel.customdomain.com' },
+        { domain: 'acme.customdomain.com', companyName: 'Acme Corporation', resellerName: 'Direct / System', type: 'Subdomain', sslStatus: 'Active', verificationStatus: 'Verified', cnameTarget: 'whitelabel.customdomain.com' },
       ]);
     }
   } catch (err) {
@@ -329,7 +329,7 @@ exports.getProducts = async (req, res) => {
 exports.updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const product = await WhiteLabelProduct.findByIdAndUpdate(id, req.body, { new: true });
+    const product = await WhiteLabelProduct.findByIdAndUpdate(id, req.body, { returnDocument: 'after' });
     return res.status(200).json({ success: true, data: product });
   } catch (err) {
     return res.status(400).json({ success: false, message: err.message });
@@ -374,7 +374,7 @@ exports.getCustomers = async (req, res) => {
         name: c.companyName || 'Enterprise Workspace',
         email: c.email || 'admin@workspace.com',
         plan: c.plan || 'Enterprise',
-        reseller: i % 2 === 0 ? 'CloudScale Global Solutions' : 'Direct / Macenza',
+        reseller: i % 2 === 0 ? 'CloudScale Global Solutions' : 'Direct / Platform',
         usersCount: Math.floor(Math.random() * 40) + 10,
         mrr: c.plan === 'Enterprise' ? 299 : 99,
         status: c.isActive !== false ? 'Active' : 'Suspended',
@@ -386,7 +386,7 @@ exports.getCustomers = async (req, res) => {
       customersList = [
         { id: 'cust-1', name: 'Acme Corporation', email: 'admin@acmecorp.com', plan: 'Enterprise', reseller: 'CloudScale Solutions', usersCount: 84, mrr: 499, status: 'Active', createdAt: new Date() },
         { id: 'cust-2', name: 'Nexus Innovations', email: 'hr@nexus.io', plan: 'Professional', reseller: 'Apex Digital Agency', usersCount: 32, mrr: 199, status: 'Active', createdAt: new Date() },
-        { id: 'cust-3', name: 'Starlight Retailers', email: 'operations@starlight.com', plan: 'Growth', reseller: 'Direct / Macenza', usersCount: 15, mrr: 99, status: 'Trial', createdAt: new Date() },
+        { id: 'cust-3', name: 'Starlight Retailers', email: 'operations@starlight.com', plan: 'Growth', reseller: 'Direct / Platform', usersCount: 15, mrr: 99, status: 'Trial', createdAt: new Date() },
       ];
     }
 
@@ -514,7 +514,7 @@ exports.verifyDomain = async (req, res) => {
     const domain = await WhiteLabelDomain.findByIdAndUpdate(
       id,
       { verificationStatus: 'Verified', sslStatus: 'Active', lastCheckedAt: new Date() },
-      { new: true }
+      { returnDocument: 'after' }
     );
     await WhiteLabelAuditLog.create({
       action: 'domain_verified',
@@ -543,7 +543,7 @@ exports.toggleFeatureFlag = async (req, res) => {
   try {
     const { id } = req.params;
     const { isGlobalEnabled } = req.body;
-    const flag = await FeatureFlag.findByIdAndUpdate(id, { isGlobalEnabled }, { new: true });
+    const flag = await FeatureFlag.findByIdAndUpdate(id, { isGlobalEnabled }, { returnDocument: 'after' });
     await WhiteLabelAuditLog.create({
       action: 'feature_flag_toggled',
       targetType: 'Feature Flag',

@@ -52,6 +52,8 @@ import {
   Upload,
   ChevronDown,
   ChevronLeft,
+  RefreshCw,
+  Pencil,
 } from 'lucide-react';
 import { WhiteLabelBannerGraphic } from './WhiteLabelBannerGraphic';
 import SubscriptionCheckoutModal, { PLAN_INR_PRICES } from './SubscriptionCheckoutModal';
@@ -873,6 +875,36 @@ export default function DashboardOverviewView() {
 
   // Subscriber Transaction History & Bespoke Client Requirements State
   const [selectedTransactionDetail, setSelectedTransactionDetail] = useState<ProjectTransactionDetail | null>(null);
+
+  // Dynamic Reverse Proxy White-Label Deployments Sync
+  const [deployedProxies, setDeployedProxies] = useState<any[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('macenza_custom_wl_proxies');
+        if (stored) return JSON.parse(stored);
+      } catch (_) {}
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    async function syncDeployedProxies() {
+      try {
+        const res = await fetch('http://localhost:5001/api/whitelabel/configs');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.configs) {
+            setDeployedProxies(json.configs);
+            localStorage.setItem('macenza_custom_wl_proxies', JSON.stringify(json.configs));
+          }
+        }
+      } catch (_) {}
+    }
+    syncDeployedProxies();
+  }, []);
+
+  const activeProxiesCount = deployedProxies.filter((p) => p.status === 'Active').length;
+  const completedWlCount = 12 + (activeProxiesCount > 0 ? activeProxiesCount : 0);
   const [txnSearchQuery, setTxnSearchQuery] = useState('');
   const [txnPlanFilter, setTxnPlanFilter] = useState<'all' | 'Growth' | 'Professional' | 'Enterprise' | 'Custom White Label'>('all');
   const [txnStatusFilter, setTxnStatusFilter] = useState<'all' | 'Upgrade Requested' | 'Approved & Upgraded' | 'Active' | 'Completed'>('all');
@@ -1387,7 +1419,7 @@ export default function DashboardOverviewView() {
               amountFormatted: formattedAmt,
               razorpaySubscriptionId: subId,
               razorpayPaymentId: payId,
-              clientNotes: `${t.clientNotes || ''} [REQUEST ACCEPTED: Macenza accepted request. Cryptographic Subscription Record Verified.]`,
+              clientNotes: `${t.clientNotes || ''} [REQUEST ACCEPTED: Request accepted. Cryptographic Subscription Record Verified.]`,
             }
             : t
         )
@@ -1404,7 +1436,7 @@ export default function DashboardOverviewView() {
               amountFormatted: formattedAmt,
               razorpaySubscriptionId: subId,
               razorpayPaymentId: payId,
-              clientNotes: `${prev.clientNotes || ''} [REQUEST ACCEPTED: Macenza accepted request. Cryptographic Subscription Record Verified.]`,
+              clientNotes: `${prev.clientNotes || ''} [REQUEST ACCEPTED: Request accepted. Cryptographic Subscription Record Verified.]`,
             }
             : null
         );
@@ -1502,7 +1534,7 @@ export default function DashboardOverviewView() {
       customerPhone: newUpgradePhone || '+91 98765 43210',
       customerAvatar: initials,
       companyName: newUpgradeCompany,
-      subdomain: `${newUpgradeCompany.toLowerCase().replace(/[^a-z0-9]/g, '')}.macenza.io`,
+      subdomain: `${newUpgradeCompany.toLowerCase().replace(/[^a-z0-9]/g, '')}.proxy.io`,
       projectId: activePlanProjectId,
       plan: newUpgradeCurrentPlan,
       requestedUpgradePlan: newUpgradeTargetPlan,
@@ -1540,7 +1572,7 @@ export default function DashboardOverviewView() {
 
   const handleDownloadInvoice = (txn: ProjectTransactionDetail) => {
     const invoiceContent = `=====================================================
-MACENZA LABELLING CORE - OFFICIAL TAX INVOICE
+WHITE-LABEL LABELLING CORE - OFFICIAL TAX INVOICE
 =====================================================
 Invoice Number: ${txn.invoiceNumber}
 Transaction ID: ${txn.id}
@@ -1556,7 +1588,7 @@ Company Name:   ${txn.companyName}
 Email Address:  ${txn.customerEmail}
 Contact Phone:  ${txn.customerPhone}
 Tenant Domain:  https://${txn.subdomain}
-Covered System: ${txn.projectId === 'hrms' ? 'HRMS Core Enterprise Suite' : 'Hospitality PMS Suite'}
+Covered System: ${txn.projectId === 'hrms' ? 'Core Enterprise Suite' : 'Hospitality PMS Suite'}
 
 -----------------------------------------------------
 SUBSCRIPTION PLAN DETAILS:
@@ -1583,7 +1615,7 @@ Taxes (GST/VAT 18%):     $${(txn.amount * 0.18).toFixed(2)}
 -----------------------------------------------------
 TOTAL AMOUNT BILLED:     $${txn.amount.toFixed(2)} (${txn.amountFormatted})
 =====================================================
-Authorized Signature: Macenza Core Billing Gateway
+Authorized Signature: Core Billing Gateway
 `;
     const blob = new Blob([invoiceContent], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1916,75 +1948,67 @@ Authorized Signature: Macenza Core Billing Gateway
       )}
 
       {/* Header Banner (Thin, Ultra-Sleek Panoramic Design with Integrated Metrics) */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#060a14] via-[#0a0f1e] to-[#050812] p-5 sm:p-6 text-white shadow-xl border border-slate-800/80 text-left space-y-5">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#090D16] p-5 sm:p-6 text-slate-900 dark:text-white shadow-sm dark:shadow-2xl border border-slate-200/90 dark:border-slate-800 text-left space-y-4">
         {/* Subtle Ambient Radial Lighting */}
-        <div className="absolute -top-16 -left-16 w-60 h-60 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 right-1/3 w-60 h-60 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-1/4 w-96 h-48 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-80 h-40 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-row items-center justify-between gap-4 w-full">
           {/* Left Side: Title & Search Bar (Horizontal Left) */}
           <div className="flex-1 min-w-0 max-w-xl flex flex-col items-start text-left">
             <div className="flex items-baseline gap-2 mb-1 justify-start">
               <h1 className="tracking-tight text-left leading-none flex items-baseline gap-2.5">
-                <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight drop-shadow-sm">
-                  Macenza
+                <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                  White-Label
                 </span>
-                <span className="text-base sm:text-lg lg:text-xl font-black bg-gradient-to-r from-blue-300 via-indigo-200 to-cyan-300 bg-clip-text text-transparent tracking-tight">
+                <span className="text-base sm:text-lg lg:text-xl font-black text-blue-600 dark:text-cyan-400 tracking-tight">
                   Labelling Core
                 </span>
               </h1>
             </div>
 
-            {/* Compact Search Bar with 360° Neon Looping Border */}
+            {/* Compact Search Bar */}
             <div className="w-full max-w-xs sm:max-w-sm lg:max-w-md my-1.5">
-              <div className="search-loop-container group">
-                {/* 360-Degree Continuous Rotating Conic Neon Border Loop */}
-                <div className="search-loop-border" />
+              <div className="relative z-10 flex items-center bg-slate-50 dark:bg-[#111624] border border-slate-200 dark:border-slate-800 rounded-xl py-1 px-1.5 overflow-hidden shadow-2xs">
+                <div className="pl-2 pr-2 py-1.5 flex items-center text-slate-400 dark:text-cyan-400 shrink-0">
+                  <Search className="w-3.5 h-3.5" />
+                </div>
 
-                {/* Inner Search Container (Elevated Above Rotating Loop) */}
-                <div className="relative z-10 flex items-center bg-[#070b13] rounded-xl py-0.5 px-1 overflow-hidden shadow-inner">
-                  <div className="search-loop-shimmer" />
+                <input
+                  type="text"
+                  value={catalogSearch}
+                  onChange={(e) => {
+                    setCatalogSearch(e.target.value);
+                    setPaymentSearch(e.target.value);
+                  }}
+                  placeholder="Quick search projects, modules, payments..."
+                  className="w-full bg-transparent py-1.5 pr-2 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none font-medium text-left z-20"
+                />
 
-                  <div className="pl-2.5 pr-2 py-1.5 flex items-center text-cyan-400 shrink-0">
-                    <Search className="w-3.5 h-3.5" />
-                  </div>
-
-                  <input
-                    type="text"
-                    value={catalogSearch}
-                    onChange={(e) => {
-                      setCatalogSearch(e.target.value);
-                      setPaymentSearch(e.target.value);
+                {catalogSearch && (
+                  <button
+                    onClick={() => {
+                      setCatalogSearch('');
+                      setPaymentSearch('');
                     }}
-                    placeholder="Quick search projects, modules, payments..."
-                    className="w-full bg-transparent py-1.5 pr-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none font-medium text-left z-20"
-                  />
+                    className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 mr-1 transition-all cursor-pointer z-20"
+                    title="Clear Search"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
 
-                  {catalogSearch && (
-                    <button
-                      onClick={() => {
-                        setCatalogSearch('');
-                        setPaymentSearch('');
-                      }}
-                      className="p-1 rounded text-slate-400 hover:text-white hover:bg-white/10 mr-1 transition-all cursor-pointer z-20"
-                      title="Clear Search"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-
-                  <div className="hidden sm:flex items-center gap-1 pr-2.5 text-[8.5px] font-mono font-bold text-slate-400 group-hover:text-cyan-300 transition-colors shrink-0 z-20">
-                    <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/10">
-                      ⌘K
-                    </kbd>
-                  </div>
+                <div className="hidden sm:flex items-center gap-1 pr-2 text-[8.5px] font-mono font-bold text-slate-400 group-hover:text-blue-600 dark:group-hover:text-cyan-300 transition-colors shrink-0 z-20">
+                  <kbd className="px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+                    ⌘K
+                  </kbd>
                 </div>
               </div>
 
               {/* Live Search Indicator */}
               {catalogSearch && (
-                <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-cyan-300 animate-fadeIn text-left justify-start">
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+                <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-cyan-300 animate-fadeIn text-left justify-start">
+                  <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-cyan-400 animate-ping" />
                   <span>Searching "{catalogSearch}" across Projects & Payments</span>
                 </div>
               )}
@@ -1997,71 +2021,63 @@ Authorized Signature: Macenza Core Billing Gateway
           </div>
         </div>
 
-        {/* 4 Distinct Vibrant Glassmorphic Stat Cards (INSIDE BANNER - 4 Columns) */}
-        <div className="relative z-10 grid grid-cols-4 gap-3 w-full pt-3 border-t border-slate-800/80">
-          {/* 1. Total Projects (Vibrant Amber / Fiery Orange Theme) */}
-          <div className="flex flex-col justify-between bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent border border-orange-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-orange-500/10 hover:border-orange-500/60 hover:shadow-md hover:shadow-orange-500/20 backdrop-blur-md transition-all group min-w-0">
+        {/* 4 Distinct Vibrant Stat Cards (INSIDE BANNER - 4 Columns) */}
+        <div className="relative z-10 grid grid-cols-4 gap-3 w-full pt-3 border-t border-slate-200/90 dark:border-slate-800/80">
+          {/* 1. Total Projects (Amber / Orange Theme) */}
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-orange-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:border-amber-400 dark:hover:border-orange-500/60 transition-all group min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-orange-400 uppercase tracking-wider truncate">Total Projects</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform">
-                <Layers className="w-3.5 h-3.5" />
-              </div>
+              <span className="text-[10px] font-black text-amber-600 dark:text-orange-400 uppercase tracking-wider truncate">Total Projects</span>
+              <Settings className="w-3.5 h-3.5 text-slate-400 dark:text-orange-400/80 shrink-0 group-hover:rotate-45 transition-transform" />
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-white">2</div>
-              <span className="text-[10px] font-black text-orange-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-[#0F172A] dark:text-white">2</div>
+              <span className="text-[10px] font-bold text-amber-600 dark:text-orange-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-orange-400 animate-pulse shrink-0" />
                 Active Suite
               </span>
             </div>
           </div>
 
           {/* 2. Total Clients (Electric Cyan / Sky Blue Theme) */}
-          <div className="flex flex-col justify-between bg-gradient-to-br from-cyan-500/15 via-blue-500/10 to-transparent border border-cyan-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-cyan-500/10 hover:border-cyan-500/60 hover:shadow-md hover:shadow-cyan-500/20 backdrop-blur-md transition-all group min-w-0">
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-cyan-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:border-cyan-400 dark:hover:border-cyan-500/60 transition-all group min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider truncate">Total Clients</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-cyan-500/30 group-hover:scale-105 transition-transform">
-                <Users className="w-3.5 h-3.5" />
-              </div>
+              <span className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 uppercase tracking-wider truncate">Total Clients</span>
+              <Users className="w-3.5 h-3.5 text-slate-400 dark:text-cyan-400/80 shrink-0 group-hover:scale-105 transition-transform" />
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-white">1</div>
-              <span className="text-[10px] font-black text-cyan-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-[#0F172A] dark:text-white">1</div>
+              <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse shrink-0" />
                 Organizations
               </span>
             </div>
           </div>
 
           {/* 3. Completed White Label Projects (Royal Violet / Purple Theme) */}
-          <div className="flex flex-col justify-between bg-gradient-to-br from-purple-500/15 via-violet-500/10 to-transparent border border-purple-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-purple-500/10 hover:border-purple-500/60 hover:shadow-md hover:shadow-purple-500/20 backdrop-blur-md transition-all group min-w-0">
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-purple-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:border-purple-400 dark:hover:border-purple-500/60 transition-all group min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-purple-400 uppercase tracking-wider truncate">Completed WL</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-violet-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-500/30 group-hover:scale-105 transition-transform">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              </div>
+              <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-wider truncate">Completed WL</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-slate-400 dark:text-purple-400/80 shrink-0 group-hover:scale-105 transition-transform" />
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-white">12</div>
-              <span className="text-[10px] font-black text-purple-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-[#0F172A] dark:text-white">{completedWlCount}</div>
+              <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 dark:bg-purple-400 animate-pulse shrink-0" />
                 Live Deployed
               </span>
             </div>
           </div>
 
           {/* 4. Total Income (Emerald Green / Mint Theme) */}
-          <div className="flex flex-col justify-between bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-emerald-500/10 hover:border-emerald-500/60 hover:shadow-md hover:shadow-emerald-500/20 backdrop-blur-md transition-all group min-w-0">
+          <div className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-emerald-500/30 rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:border-emerald-400 dark:hover:border-emerald-500/60 transition-all group min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider truncate">Total Income</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform">
-                <Coins className="w-3.5 h-3.5" />
-              </div>
+              <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider truncate">Total Income</span>
+              <Coins className="w-3.5 h-3.5 text-slate-400 dark:text-emerald-400/80 shrink-0 group-hover:scale-105 transition-transform" />
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-emerald-300">₹8.42L</div>
-              <span className="text-[10px] font-black text-emerald-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-[#0F172A] dark:text-emerald-300">₹8.42L</div>
+              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
                 INR Gross
               </span>
             </div>
@@ -2103,43 +2119,81 @@ Authorized Signature: Macenza Core Billing Gateway
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/70">
-                    {(projectTransactions || []).slice(0, 4).map((item) => {
-                      const projectName = item.projectId === 'hrms'
-                        ? 'HRMS Project'
-                        : 'Hotel Management System';
+                    {(() => {
+                      const proxyItems = (deployedProxies || [])
+                        .filter((p) => p.status === 'Active')
+                        .map((p) => ({
+                          id: p._id || p.whiteLabelDomain,
+                          customerName: p.clientName || 'Rajesh Sharma',
+                          customerEmail: p.clientEmail || p.whiteLabelDomain,
+                          projectId: p.projectName?.toLowerCase().includes('hotel') ? 'hotel' : 'hrms',
+                          projectName: p.projectName || 'Enterprise Suite',
+                          domain: p.whiteLabelDomain,
+                          isProxy: true,
+                        }));
 
-                      return (
-                        <tr
-                          key={item.id}
-                          onClick={() => {
-                            const targetProj = (projects || []).find((p) => p.id === item.projectId || (item.projectId === 'hrms' ? p.id.includes('hrms') : p.id.includes('hotel')));
-                            if (targetProj) setSelectedProject(targetProj);
-                            setActiveView('dashboard');
-                            showToast(`✓ Switched to Dashboard for ${item.customerName} (${projectName})`);
-                          }}
-                          title={`Click to open Dashboard for ${item.customerName}`}
-                          className="hover:bg-blue-50/70 dark:hover:bg-zinc-800/60 transition-all cursor-pointer group active:scale-[0.995]"
-                        >
-                          <td className="px-4 py-3">
-                            <div className="flex flex-col">
-                              <span className="font-extrabold text-slate-900 dark:text-white tracking-tight text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                                {item.customerName}
+                      const standardItems = (projectTransactions || []).slice(0, 4).map((t) => ({
+                        id: t.id,
+                        customerName: t.customerName,
+                        customerEmail: t.customerEmail,
+                        projectId: t.projectId,
+                        projectName: t.projectId === 'hrms' ? 'Enterprise Suite' : 'Hotel Management System',
+                        domain: t.subdomain || '',
+                        isProxy: false,
+                      }));
+
+                      const combinedList = [...proxyItems, ...standardItems].slice(0, 5);
+
+                      return combinedList.map((item) => {
+                        return (
+                          <tr
+                            key={item.id}
+                            onClick={() => {
+                              if (item.isProxy) {
+                                setActiveView('whitelabels');
+                                showToast(`⚡ Opening White Label Proxy for ${item.customerName} (${item.domain})`);
+                              } else {
+                                const targetProj = (projects || []).find((p: any) => p.projectId === item.projectId || (item.projectId === 'hrms' ? p.projectId?.includes('hrms') : p.projectId?.includes('hotel')));
+                                if (targetProj) setSelectedProject(targetProj);
+                                setActiveView('dashboard');
+                                showToast(`✓ Switched to Dashboard for ${item.customerName} (${item.projectName})`);
+                              }
+                            }}
+                            title={item.isProxy ? `Click to view White Label Proxy for ${item.customerName}` : `Click to open Dashboard for ${item.customerName}`}
+                            className="hover:bg-blue-50/70 dark:hover:bg-zinc-800/60 transition-all cursor-pointer group active:scale-[0.995]"
+                          >
+                            <td className="px-4 py-3">
+                              <div className="flex flex-col">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-extrabold text-slate-900 dark:text-white tracking-tight text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                    {item.customerName}
+                                  </span>
+                                  {item.isProxy && (
+                                    <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60">
+                                      Proxy Active
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium truncate max-w-xs mt-0.5">
+                                  {item.customerEmail}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border shadow-2xs whitespace-nowrap transition-colors ${
+                                item.isProxy
+                                  ? 'bg-cyan-50/80 dark:bg-cyan-950/50 text-cyan-900 dark:text-cyan-200 border-cyan-200 dark:border-cyan-800/80 group-hover:bg-cyan-100/70 dark:group-hover:bg-cyan-900/50 group-hover:border-cyan-400 dark:group-hover:border-cyan-500'
+                                  : 'bg-slate-100 dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 border-slate-200 dark:border-zinc-800 group-hover:bg-slate-200/70 dark:group-hover:bg-zinc-800 group-hover:border-blue-300 dark:group-hover:border-blue-700'
+                              }`}>
+                                <span className={`w-2 h-2 rounded-full shrink-0 ${item.isProxy ? 'bg-cyan-500 dark:bg-cyan-400 animate-pulse' : item.projectId === 'hrms' ? 'bg-blue-500' : 'bg-orange-500'}`} />
+                                {item.projectName}
+                                <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
                               </span>
-                              <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium truncate max-w-xs mt-0.5">
-                                {item.customerEmail}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 border border-slate-200 dark:border-zinc-800 shadow-2xs group-hover:border-blue-300 dark:group-hover:border-blue-700 whitespace-nowrap transition-colors">
-                              <span className={`w-2 h-2 rounded-full ${item.projectId === 'hrms' ? 'bg-blue-500' : 'bg-orange-500'}`} />
-                              {projectName}
-                              <ChevronRight className="w-3 h-3 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                            </td>
+                          </tr>
+                        );
+                      });
+                    })()}
                   </tbody>
                 </table>
               </div>
@@ -2275,7 +2329,7 @@ Authorized Signature: Macenza Core Billing Gateway
               <button
                 onClick={() => {
                   setActivePlanProjectId('hrms');
-                  showToast('✓ Switched to HRMS Project Subscription Plans!');
+                  showToast('✓ Switched to Enterprise Suite Subscription Plans!');
                 }}
                 className={`flex items-center gap-2 px-5 py-2 rounded-xl font-black text-xs transition-all cursor-pointer ${activePlanProjectId === 'hrms'
                   ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
@@ -2283,7 +2337,7 @@ Authorized Signature: Macenza Core Billing Gateway
                   }`}
               >
                 <Layers className="w-4 h-4" />
-                <span>HRMS Project</span>
+                <span>Enterprise Suite</span>
                 <span className={`text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase ${activePlanProjectId === 'hrms' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700'
                   }`}>
                   {projectSubscriptionConfig.hrms.selectedPlanId}
@@ -2491,7 +2545,7 @@ Authorized Signature: Macenza Core Billing Gateway
                               },
                             }));
                             showToast(
-                              `✓ Started 14-day Free Trial for ${plan.name} Plan on ${activePlanProjectId === 'hrms' ? 'HRMS Project' : 'Hotel Management System'
+                              `✓ Started 14-day Free Trial for ${plan.name} Plan on ${activePlanProjectId === 'hrms' ? 'Enterprise Suite' : 'Hotel Management System'
                               }! Other project plans remain completely unaffected.`
                             );
                           }}
@@ -2540,7 +2594,7 @@ Authorized Signature: Macenza Core Billing Gateway
                             <div className="flex items-center justify-between text-xs">
                               <span className="text-slate-500 font-medium">Assigned Project:</span>
                               <span className="font-black text-blue-600 dark:text-blue-400 font-mono">
-                                {activePlanProjectId === 'hrms' ? 'HRMS Project' : 'Hotel Management System'}
+                                {activePlanProjectId === 'hrms' ? 'Enterprise Suite' : 'Hotel Management System'}
                               </span>
                             </div>
                             <div className="flex items-center justify-between text-xs mt-2 pt-2 border-t border-slate-100 dark:border-slate-700/60">
@@ -3650,7 +3704,7 @@ Authorized Signature: Macenza Core Billing Gateway
                     Submit Plan Upgrade Request
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    Simulate a client (e.g. Person A) requesting an upgrade for {activePlanProjectId === 'hrms' ? 'HRMS Project' : 'Hotel Management System'}.
+                    Simulate a client (e.g. Person A) requesting an upgrade for {activePlanProjectId === 'hrms' ? 'Enterprise Suite' : 'Hotel Management System'}.
                   </p>
                 </div>
               </div>
@@ -3670,7 +3724,7 @@ Authorized Signature: Macenza Core Billing Gateway
                   ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
                   : 'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300'
                   }`}>
-                  {activePlanProjectId === 'hrms' ? 'HRMS Core Project' : 'Hotel Management System'}
+                  {activePlanProjectId === 'hrms' ? 'Enterprise Core Suite' : 'Hotel Management System'}
                 </span>
               </div>
 
@@ -3848,7 +3902,7 @@ Authorized Signature: Macenza Core Billing Gateway
                         : 'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300'
                         }`}
                     >
-                      {selectedTransactionDetail.projectId === 'hrms' ? 'HRMS Project' : 'Hotel PMS'}
+                      {selectedTransactionDetail.projectId === 'hrms' ? 'Enterprise Suite' : 'Hotel PMS'}
                     </span>
                   </div>
                   <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5 mt-0.5">
@@ -3918,7 +3972,7 @@ Authorized Signature: Macenza Core Billing Gateway
               <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/80 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-black text-emerald-800 dark:text-emerald-200">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Request Accepted — Macenza team will complete website changes within the next 5 hours.</span>
+                  <span>Request Accepted — Support team will complete website changes within the next 5 hours.</span>
                 </div>
                 <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-full">
                   Confirmation Email Sent

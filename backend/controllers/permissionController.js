@@ -169,7 +169,7 @@ exports.updateUserPermissions = async (req, res) => {
           lastUpdated: new Date(),
         },
       },
-      { upsert: true, new: true, returnDocument: 'after' }
+      { upsert: true, returnDocument: 'after' }
     );
 
     return res.status(200).json({
@@ -291,7 +291,7 @@ exports.toggleSecondPersonStatus = async (req, res) => {
     const { id } = req.params;
     const { status } = req.body; // 'Active' or 'Suspended'
 
-    const reseller = await Reseller.findByIdAndUpdate(id, { status }, { new: true });
+    const reseller = await Reseller.findByIdAndUpdate(id, { status }, { returnDocument: 'after' });
     if (!reseller) {
       return res.status(404).json({ success: false, message: '2nd Person account not found' });
     }

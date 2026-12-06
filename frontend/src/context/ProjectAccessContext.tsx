@@ -25,6 +25,7 @@ export type ActiveView =
   | 'setup-requests'
   | 'organizations'
   | 'projects'
+  | 'white-label-projects'
   | 'plans'
   | 'payments'
   | 'manage-access'
@@ -133,8 +134,8 @@ export const DEFAULT_PROJECTS_LIST: WhiteLabelProjectDefinition[] = [
   {
     _id: 'proj-hrms',
     projectId: 'hrms',
-    name: 'HRMS Project',
-    description: 'Enterprise Human Resource & Workforce Management System with 13 Core Modules',
+    name: 'Enterprise Suite',
+    description: 'Enterprise Resource & Workforce Management System with 13 Core Modules',
     projectUrl: 'http://localhost:3000',
     totalModules: 13,
     totalFeatures: 71,
@@ -235,12 +236,9 @@ export function ProjectAccessProvider({
         setOrganizations(json.data.organizations || []);
         if (json.data.metrics) setMetrics(json.data.metrics);
 
-        // Auto select Apex Enterprises if not selected
+        // Auto select first available organization if not selected
         if (!selectedOrg && json.data.organizations && json.data.organizations.length > 0) {
-          const apex =
-            json.data.organizations.find((o: WhiteLabelOrganization) => o.companyName.includes('Apex')) ||
-            json.data.organizations[0];
-          setSelectedOrg(apex);
+          setSelectedOrg(json.data.organizations[0]);
         }
       }
     } catch (e) {
@@ -918,4 +916,8 @@ export function useProjectAccess() {
     throw new Error('useProjectAccess must be used within a ProjectAccessProvider');
   }
   return ctx;
+}
+
+export function useOptionalProjectAccess() {
+  return useContext(ProjectAccessContext);
 }

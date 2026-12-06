@@ -40,6 +40,13 @@ const { paymentRouter, createPaymentRouter } = require('./routes/paymentRoutes')
 const ClonedWebsite = require('./models/ClonedWebsite');
 const websiteCloneController = require('./controllers/websiteCloneController');
 const { websiteCloneRouter, createWebsiteCloneRouter } = require('./routes/websiteCloneRoutes');
+const WhiteLabelConfig = require('./models/WhiteLabelConfig');
+const whiteLabelConfigController = require('./controllers/whiteLabelConfigController');
+const { whiteLabelConfigRouter } = require('./routes/whiteLabelConfigRoutes');
+const { createReverseProxyMiddleware } = require('./middleware/reverseProxyMiddleware');
+const { projectRouter } = require('./routes/projectRoutes');
+const projectController = require('./controllers/projectController');
+const SavedWhiteLabelProject = require('./models/SavedWhiteLabelProject');
 
 module.exports = {
   tenantResolver,
@@ -92,5 +99,13 @@ module.exports = {
   websiteCloneController,
   websiteCloneRouter,
   createWebsiteCloneRouter,
+  // No-Code Reverse Proxy White-Labeling Engine
+  WhiteLabelConfig,
+  whiteLabelConfigController,
+  whiteLabelConfigRouter,
+  createReverseProxyMiddleware,
+  projectRouter,
+  projectController,
+  SavedWhiteLabelProject,
   setMongoose: TenantBranding.setMongoose,
 };

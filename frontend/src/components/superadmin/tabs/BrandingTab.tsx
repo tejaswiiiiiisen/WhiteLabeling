@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import React, { useState, useEffect } from 'react';
 import { useWhitelabel } from '../../../context/WhitelabelContext';
 import { usePermission } from '../../../context/PermissionContext';
@@ -436,7 +436,7 @@ export default function BrandingTab() {
                       </div>
                     )}
                     <span className="text-[11px] font-extrabold truncate text-white">
-                      {formData.companyName || 'MACENZA'}
+                      {formData.companyName || 'WHITE-LABEL'}
                     </span>
                   </div>
 

@@ -115,11 +115,11 @@ function DashboardContent() {
 
       {/* Sidebar Navigation */}
       <aside className="w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col justify-between shrink-0 min-h-screen z-30 shadow-sm">
-          {/* Clean White MACENZA Logo Header */}
+          {/* Clean White WHITELABEL Logo Header */}
           <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800 mb-2">
             <div className="flex items-center gap-2">
               <span className="text-2xl font-black tracking-wider text-gray-900 dark:text-white uppercase font-sans">
-                MACENZA
+                WHITELABEL
               </span>
               <span className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                 PRO
@@ -178,7 +178,6 @@ function DashboardContent() {
               );
             })}
           </nav>
-        </div>
 
         {/* Bottom Status Card */}
         <div className="p-4 border-t border-gray-200 dark:border-gray-800">

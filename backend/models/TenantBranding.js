@@ -41,7 +41,7 @@ const tenantBrandingSchema = new defaultMongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      default: 'Macenza HRMS',
+      default: 'Enterprise Portal',
     },
     legalName: {
       type: String,

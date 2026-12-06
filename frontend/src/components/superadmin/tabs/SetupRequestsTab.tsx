@@ -31,9 +31,12 @@ import {
   List,
   Users,
   Coins,
+  Zap,
 } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
 import { WhiteLabelSetupRequestItem } from '../../../types/superAdmin';
+import CreateWhiteLabelModal from '../../projectAccess/CreateWhiteLabelModal';
+import { WhiteLabelProxyConfig } from '../../../types/whiteLabelProxy';
 
 interface SetupRequestsTabProps {
   initialSelectedId?: string | null;
@@ -142,7 +145,7 @@ const DEFAULT_SETUP_REQUESTS: WhiteLabelSetupRequestItem[] = [
     updatedAt: new Date().toISOString(),
     setupDetails: {
       companyName: 'Chennai Tech Solutions',
-      customDomain: 'hrms.chennaitechsolutions.com',
+      customDomain: 'portal.chennaitechsolutions.com',
       companyWebsite: 'https://chennaitechsolutions.com',
       brandColors: ['#10B981', '#064E3B'],
       contactEmail: 'priya@chennaitechsolutions.com',
@@ -154,7 +157,7 @@ const DEFAULT_SETUP_REQUESTS: WhiteLabelSetupRequestItem[] = [
         status: 'Accepted',
         updatedBy: 'Administrator',
         updatedAt: new Date(Date.now() - 10800000).toISOString(),
-        note: 'Thank you! Macenza has accepted your request. Our team will complete your website changes within the next 5 hours.',
+        note: 'Thank you! We have accepted your request. Our team will complete your website changes within the next 5 hours.',
       },
       {
         status: 'NEW',
@@ -205,6 +208,8 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
   const [toast, setToast] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [isCreateProxyOpen, setIsCreateProxyOpen] = useState(false);
+  const [selectedProxyInitialData, setSelectedProxyInitialData] = useState<Partial<WhiteLabelProxyConfig> | null>(null);
   const socketRef = useRef<Socket | null>(null);
 
   const apiBase =
@@ -374,7 +379,7 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
                 ? {}
                 : {
                     setupStatus: 'Accepted',
-                    note: 'Thank you! Macenza has accepted your request. Our team will complete your website changes within the next 5 hours.',
+                    note: 'Thank you! We have accepted your request. Our team will complete your website changes within the next 5 hours.',
                   }
             ),
           });
@@ -393,9 +398,9 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
 
       const updatedHistoryItem = {
         status: 'Accepted',
-        updatedBy: 'Administrator (Macenza)',
+        updatedBy: 'Administrator',
         updatedAt: new Date().toISOString(),
-        note: 'Thank you! Macenza has accepted your request. Our team will complete your website changes within the next 5 hours.',
+        note: 'Thank you! We have accepted your request. Our team will complete your website changes within the next 5 hours.',
       };
 
       setRequests((prev) => {
@@ -449,7 +454,7 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
         body: JSON.stringify({
           setupStatus: updateStatus,
           adminNotes: updateNotes,
-          note: updateNotes || (updateStatus === 'ACCEPTED' || updateStatus === 'Accepted' ? 'Thank you! Macenza has accepted your request. Our team will complete your website changes within the next 5 hours.' : undefined),
+          note: updateNotes || (updateStatus === 'ACCEPTED' || updateStatus === 'Accepted' ? 'Thank you! We have accepted your request. Our team will complete your website changes within the next 5 hours.' : undefined),
           assignedEngineer: assignedEngineer || undefined,
         }),
       });
@@ -578,25 +583,25 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
       )}
 
       {/* Requests Header Banner with Integrated 4 KPI Cards */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#060a14] via-[#0a0f1e] to-[#050812] p-5 sm:p-6 text-white shadow-xl border border-slate-800/80 text-left space-y-4">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#090D16] p-5 sm:p-6 text-slate-900 dark:text-white shadow-sm dark:shadow-2xl border border-slate-200/90 dark:border-slate-800 text-left space-y-4">
         {/* Ambient Glows */}
-        <div className="absolute -top-16 -left-16 w-60 h-60 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 right-1/3 w-60 h-60 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-16 -left-16 w-60 h-60 bg-blue-600/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-16 right-1/3 w-60 h-60 bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
 
         {/* Top Header Row in Banner */}
         <div className="relative z-10 flex flex-row items-center justify-between gap-4 w-full">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center justify-center shadow-md shadow-blue-600/10 shrink-0">
               <ClipboardList className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                 <span>White Label Requests</span>
-                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
                   Active Hub
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Manage incoming customer White Label requests, 5-hour SLA reviews, and live deployments.
               </p>
             </div>
@@ -604,9 +609,19 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
 
           <div className="flex items-center gap-2 shrink-0">
             <button
+              onClick={() => {
+                setSelectedProxyInitialData(null);
+                setIsCreateProxyOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-xs font-black text-white shadow-md shadow-blue-500/25 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Zap size={13} className="text-cyan-200" />
+              <span>Create White Label Proxy</span>
+            </button>
+            <button
               onClick={fetchSetupRequests}
               disabled={isLoading}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-xs disabled:opacity-50"
             >
               <RefreshCw size={13} className={isLoading ? 'animate-spin text-cyan-400' : ''} />
               <span>Refresh Orders</span>
@@ -615,24 +630,24 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
         </div>
 
         {/* 4 Distinct Horizontal Stat Cards (1st Client Request, 2nd Accepted Request, 3rd Payment Done, 4th Live Deployed) */}
-        <div className="relative z-10 grid grid-cols-4 gap-3 w-full pt-3 border-t border-slate-800/80">
+        <div className="relative z-10 grid grid-cols-4 gap-3 w-full pt-3 border-t border-slate-200/90 dark:border-slate-800/80">
           {/* 1. Client Request (Amber / Orange) */}
           <div
             onClick={() => setFilterStatus('NEW')}
-            className={`flex flex-col justify-between bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent border ${
-              filterStatus === 'NEW' ? 'border-orange-400 ring-2 ring-orange-500/30' : 'border-orange-500/30 hover:border-orange-500/60'
-            } rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-orange-500/10 hover:shadow-md hover:shadow-orange-500/20 backdrop-blur-md transition-all cursor-pointer group min-w-0`}
+            className={`flex flex-col justify-between bg-white dark:bg-[#111624] border ${
+              filterStatus === 'NEW' ? 'border-orange-400 ring-2 ring-orange-500/30' : 'border-slate-200 dark:border-orange-500/30 hover:border-orange-500/60'
+            } rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:shadow-md transition-all cursor-pointer group min-w-0`}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-orange-400 uppercase tracking-wider truncate">Client Request</span>
+              <span className="text-[10px] font-black text-amber-600 dark:text-orange-400 uppercase tracking-wider truncate">Client Request</span>
               <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-500/30 group-hover:scale-105 transition-transform">
                 <Users className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-white">{counts.newCount || 2}</div>
-              <span className="text-[10px] font-black text-orange-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{counts.newCount || 2}</div>
+              <span className="text-[10px] font-black text-amber-600 dark:text-orange-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-orange-400 animate-pulse shrink-0" />
                 Ready for Review
               </span>
             </div>
@@ -641,20 +656,20 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
           {/* 2. Accepted Request (Electric Cyan / Sky Blue) */}
           <div
             onClick={() => setFilterStatus('ACCEPTED')}
-            className={`flex flex-col justify-between bg-gradient-to-br from-cyan-500/15 via-blue-500/10 to-transparent border ${
-              filterStatus === 'ACCEPTED' ? 'border-cyan-400 ring-2 ring-cyan-500/30' : 'border-cyan-500/30 hover:border-cyan-500/60'
-            } rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-cyan-500/10 hover:shadow-md hover:shadow-cyan-500/20 backdrop-blur-md transition-all cursor-pointer group min-w-0`}
+            className={`flex flex-col justify-between bg-white dark:bg-[#111624] border ${
+              filterStatus === 'ACCEPTED' ? 'border-cyan-400 ring-2 ring-cyan-500/30' : 'border-slate-200 dark:border-cyan-500/30 hover:border-cyan-500/60'
+            } rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:shadow-md transition-all cursor-pointer group min-w-0`}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider truncate">Accepted Request</span>
+              <span className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 uppercase tracking-wider truncate">Accepted Request</span>
               <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-cyan-500/30 group-hover:scale-105 transition-transform">
                 <CheckCircle2 className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-white">{counts.acceptedCount || 1}</div>
-              <span className="text-[10px] font-black text-cyan-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{counts.acceptedCount || 1}</div>
+              <span className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse shrink-0" />
                 5-Hr SLA Active
               </span>
             </div>
@@ -663,18 +678,18 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
           {/* 3. Payment Done (Emerald Green) */}
           <div
             onClick={() => setFilterStatus('ALL')}
-            className="flex flex-col justify-between bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-500/30 hover:border-emerald-500/60 rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-emerald-500/10 hover:shadow-md hover:shadow-emerald-500/20 backdrop-blur-md transition-all cursor-pointer group min-w-0"
+            className="flex flex-col justify-between bg-white dark:bg-[#111624] border border-slate-200 dark:border-emerald-500/30 hover:border-emerald-500/60 rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:shadow-md transition-all cursor-pointer group min-w-0"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider truncate">Payment Done</span>
+              <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider truncate">Payment Done</span>
               <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30 group-hover:scale-105 transition-transform">
                 <CreditCard className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-white">{counts.paidOrders || 3}</div>
-              <span className="text-[10px] font-black text-emerald-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{counts.paidOrders || 3}</div>
+              <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
                 100% Verified
               </span>
             </div>
@@ -683,20 +698,20 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
           {/* 4. Live Deployed (Royal Violet / Purple) */}
           <div
             onClick={() => setFilterStatus('COMPLETED')}
-            className={`flex flex-col justify-between bg-gradient-to-br from-purple-500/15 via-violet-500/10 to-transparent border ${
-              filterStatus === 'COMPLETED' ? 'border-purple-400 ring-2 ring-purple-500/30' : 'border-purple-500/30 hover:border-purple-500/60'
-            } rounded-xl p-3 px-3.5 min-h-[90px] shadow-sm shadow-purple-500/10 hover:shadow-md hover:shadow-purple-500/20 backdrop-blur-md transition-all cursor-pointer group min-w-0`}
+            className={`flex flex-col justify-between bg-white dark:bg-[#111624] border ${
+              filterStatus === 'COMPLETED' ? 'border-purple-400 ring-2 ring-purple-500/30' : 'border-slate-200 dark:border-purple-500/30 hover:border-purple-500/60'
+            } rounded-xl p-3 px-3.5 min-h-[90px] shadow-2xs hover:shadow-md transition-all cursor-pointer group min-w-0`}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-black text-purple-400 uppercase tracking-wider truncate">Live Deployed</span>
+              <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-wider truncate">Live Deployed</span>
               <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-violet-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-500/30 group-hover:scale-105 transition-transform">
                 <Layers className="w-3.5 h-3.5" />
               </div>
             </div>
             <div className="mt-1">
-              <div className="text-xl sm:text-2xl font-black text-white">{counts.completedCount || 12}</div>
-              <span className="text-[10px] font-black text-purple-400 flex items-center gap-1 mt-0.5 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
+              <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{counts.completedCount || 12}</div>
+              <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 flex items-center gap-1 mt-0.5 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 dark:bg-purple-400 animate-pulse shrink-0" />
                 Live Deployed
               </span>
             </div>
@@ -901,6 +916,37 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedProxyInitialData({
+                          clientName: req.customerName || req.userName || req.setupDetails?.companyName || 'Client',
+                          clientEmail: req.customerEmail || req.userEmail || '',
+                          targetSourceUrl: req.setupDetails?.companyWebsite || 'https://news.ycombinator.com',
+                          whiteLabelDomain: req.setupDetails?.customDomain || `${(req.customerName || 'client').toLowerCase().replace(/[^a-z0-9]/g, '')}.localhost:3001`,
+                          projectName: req.planName?.includes('Hotel') ? 'Hotel Management System' : 'HRMS Project',
+                          branding: {
+                            brandName: req.setupDetails?.companyName || req.customerName || '',
+                            logoUrl: '',
+                            faviconUrl: '',
+                            primaryColor: req.setupDetails?.brandColors?.[0] || '#2563EB',
+                            secondaryColor: req.setupDetails?.brandColors?.[1] || '#1E40AF',
+                            customCss: '',
+                            customJs: '',
+                          },
+                          findAndReplace: [
+                            { findText: 'OriginalBrand', replaceWith: req.setupDetails?.companyName || 'ClientBrand', description: 'Brand Name' },
+                          ],
+                        });
+                        setIsCreateProxyOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0"
+                      title="Launch Reverse Proxy Engine for this Client"
+                    >
+                      <Zap size={12} className="text-cyan-300" />
+                      <span>Deploy Proxy</span>
+                    </button>
                     {req.setupStatus !== 'ACCEPTED' && req.setupStatus !== 'Accepted' && req.setupStatus !== 'COMPLETED' ? (
                       <button
                         type="button"
@@ -1422,6 +1468,19 @@ export default function SetupRequestsTab({ initialSelectedId, onClearSelectedId 
           </div>
         </div>
       )}
+      {/* Create White Label Modal */}
+      <CreateWhiteLabelModal
+        isOpen={isCreateProxyOpen}
+        onClose={() => {
+          setIsCreateProxyOpen(false);
+          setSelectedProxyInitialData(null);
+        }}
+        onSuccess={(cfg) => {
+          showToast(`🎉 White-Label Proxy deployed for ${cfg.whiteLabelDomain}!`);
+          fetchSetupRequests();
+        }}
+        initialData={selectedProxyInitialData}
+      />
     </div>
   );
 }

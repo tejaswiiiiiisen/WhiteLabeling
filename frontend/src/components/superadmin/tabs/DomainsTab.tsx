@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import React, { useState } from 'react';
 import { useSuperAdmin } from '../../../context/SuperAdminContext';
 import { Globe, Plus, ShieldCheck, AlertTriangle, RefreshCw, X, HelpCircle, Check } from 'lucide-react';
@@ -24,7 +24,7 @@ export default function DomainsTab() {
       ...formData,
       sslStatus: 'Active',
       verificationStatus: 'Pending DNS',
-      cnameTarget: 'whitelabel.macenza.com',
+      cnameTarget: 'whitelabel.customdomain.com',
     });
     if (ok) {
       setIsAddModalOpen(false);
@@ -203,7 +203,7 @@ export default function DomainsTab() {
                   className="w-full px-3.5 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="Custom Domain">Custom Domain (CNAME)</option>
-                  <option value="Subdomain">Subdomain (e.g. client.macenza.com)</option>
+                  <option value="Subdomain">Subdomain (e.g. client.customdomain.com)</option>
                 </select>
               </div>
 
@@ -257,7 +257,7 @@ export default function DomainsTab() {
                 </div>
                 <div className="flex justify-between mt-1">
                   <span className="text-gray-600 dark:text-gray-400">Points To:</span>
-                  <span className="font-bold text-blue-600 dark:text-blue-400">{dnsModalDomain.cnameTarget || 'whitelabel.macenza.com'}</span>
+                  <span className="font-bold text-blue-600 dark:text-blue-400">{dnsModalDomain.cnameTarget || 'whitelabel.customdomain.com'}</span>
                 </div>
               </div>
 
@@ -265,11 +265,11 @@ export default function DomainsTab() {
                 <div className="text-[10px] font-sans font-bold text-gray-400 uppercase">2. Verification TXT Record</div>
                 <div className="flex justify-between mt-1">
                   <span className="text-gray-600 dark:text-gray-400">Host:</span>
-                  <span className="font-bold text-gray-900 dark:text-white">_macenza-challenge</span>
+                  <span className="font-bold text-gray-900 dark:text-white">_domain-challenge</span>
                 </div>
                 <div className="flex justify-between mt-1">
                   <span className="text-gray-600 dark:text-gray-400">Value:</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 truncate max-w-[200px]">{dnsModalDomain.dnsTxtRecord || 'macenza-verify=v1-ok'}</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400 truncate max-w-[200px]">{dnsModalDomain.dnsTxtRecord || 'wl-verify=v1-ok'}</span>
                 </div>
               </div>
             </div>

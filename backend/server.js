@@ -1,3 +1,17 @@
+// Global Process Crash Prevention (Uncaught Exceptions & Unhandled Rejections)
+process.on('uncaughtException', (err) => {
+  console.error('⚠️ Uncaught Exception caught by global process handler:', err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('⚠️ Unhandled Rejection caught by global process handler:', err);
+});
+
+// Global Max HTTP Header Size configuration to prevent HPE_HEADER_OVERFLOW on heavy upstream responses (Google/Gemini)
+const http = require('node:http');
+const https = require('node:https');
+http.globalAgent.maxHeaderSize = 131072;
+https.globalAgent.maxHeaderSize = 131072;
+
 // DNS fix for Windows Atlas SRV resolution
 const dns = require('node:dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
@@ -17,6 +31,7 @@ if (!process.env.MONGO_URI) {
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const multer = require('multer');
 
 const {
   tenantResolver,
@@ -25,13 +40,28 @@ const {
   paymentRouter,
   tenantPlanRouter,
   websiteCloneRouter,
+  whiteLabelConfigRouter,
+  createReverseProxyMiddleware,
+  projectRouter,
 } = require('./index');
+const { handleProxyView, catchAllAssetProxyHandler } = require('./middleware/reverseProxyMiddleware');
 
 const app = express();
 
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
+// 1. Explicitly mount Live Preview route BEFORE wildcard / host-based reverse proxy middleware
+// Fetches saved project by :projectId from MongoDB/fallback, proxies targetUrl, injects branding & returns HTML cleanly
+app.get('/api/whitelabel/proxy/view/:projectId', handleProxyView);
+app.all('/api/whitelabel/proxy/view/:projectId/*', handleProxyView);
+app.get('/whitelabel/proxy/view/:projectId', handleProxyView);
+app.all('/whitelabel/proxy/view/:projectId/*', handleProxyView);
+
+// 2. Mount Host-Based / Subdomain Reverse Proxy Middleware for *.localhost:5001 & custom CNAME domains
+app.use(createReverseProxyMiddleware());
+
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ limit: '25mb', extended: true }));
 
 // Silence favicon 404 in dev
 app.get('/favicon.ico', (req, res) => res.status(204).end());
@@ -46,6 +76,8 @@ app.use(tenantResolver);
 // Mount whitelabel routes
 app.use('/api/whitelabel', whitelabelRouter);
 app.use('/whitelabel', whitelabelRouter);
+app.use('/api/whitelabel', whiteLabelConfigRouter);
+app.use('/whitelabel', whiteLabelConfigRouter);
 
 // Mount Complete White-Label Project & Access Management System Routes
 app.use('/api/whitelabel/project-access', projectAccessRouter);
@@ -61,9 +93,18 @@ app.use('/api/webhooks/razorpay', paymentRouter);
 app.use('/api/tenant-plans', tenantPlanRouter);
 app.use('/api/whitelabel/tenant-plans', tenantPlanRouter);
 
+// Mount Whitelabeled Projects Persistence & Code/Non-Code Exporters
+app.use('/api/projects', projectRouter);
+app.use('/projects', projectRouter);
+app.use('/api/whitelabel/projects', projectRouter);
+
 // Mount Universal Website Cloning & Visual Editing Engine
 app.use('/api/whitelabel/clone', websiteCloneRouter);
 app.use('/whitelabel/clone', websiteCloneRouter);
+
+// Mount Catch-All Upstream Asset Proxy Forwarder for unmatched asset/API requests
+// (like /youtubei/*, /s/*, /generate_204, /api/stats/*) with CORS & desktop User-Agent
+app.use(catchAllAssetProxyHandler);
 
 // Health check endpoint
 app.get('/', (req, res) => {
@@ -75,6 +116,31 @@ app.get('/', (req, res) => {
       config: '/api/whitelabel/config',
       uploadAsset: '/api/whitelabel/upload-asset',
     },
+  });
+});
+
+// Global Error Handler returning descriptive JSON (including clean Multer error handling)
+app.use((err, req, res, next) => {
+  console.error('Unhandled Application Error:', err);
+
+  if (err instanceof multer.MulterError || err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({
+        success: false,
+        message: 'Logo file is too large. Please upload an image under 15MB.',
+      });
+    }
+    return res.status(400).json({
+      success: false,
+      message: `File upload error: ${err.message}`,
+    });
+  }
+
+  const statusCode = err.status || err.statusCode || (err.name === 'ValidationError' ? 400 : 500);
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || 'An unexpected server error occurred.',
+    error: process.env.NODE_ENV === 'production' ? undefined : err.stack,
   });
 });
 
@@ -118,6 +184,8 @@ function startServer(retries = 2) {
     console.log(`🚀 Whitelabelling Standalone Server is running on http://localhost:${PORT}`);
     console.log(`👉 Public Branding API: http://localhost:${PORT}/api/whitelabel/public-branding`);
   });
+  server.maxHeadersCount = 2000;
+  server.maxHeaderSize = 131072;
 
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE' && retries > 0) {
